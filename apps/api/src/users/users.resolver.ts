@@ -41,7 +41,7 @@ export class UsersResolver {
     @Args("input") dto: UpdatePasswordDto,
   ) {
     const user = await this.users.findById(payload.id);
-    if (!user) throw new BadRequestException("User not found");
+    if (!user?.passwordHash) throw new BadRequestException("User not found");
 
     const valid = await bcrypt.compare(dto.oldPassword, user.passwordHash);
     if (!valid) throw new BadRequestException("Current password is incorrect");

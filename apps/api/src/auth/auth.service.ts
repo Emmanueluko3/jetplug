@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
   UnauthorizedException,
 } from "@nestjs/common";
@@ -16,6 +17,8 @@ import { saveBase64Image } from "../common/utils/base64-upload.util";
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly users: UsersService,
     private readonly prisma: PrismaService,
@@ -36,7 +39,6 @@ export class AuthService {
       profileImage = saveBase64Image(dto.profileImageBase64, "uploads/profiles");
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { profileImageBase64, password, ...restDto } = dto;
     const user = await this.users.create({ 
       ...restDto, 
@@ -56,7 +58,7 @@ export class AuthService {
 
   async login(dto: LoginDto) {
     const user = await this.users.findByEmail(dto.email);
-    if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
+    if (!user?.passwordHash || !(await bcrypt.compare(dto.password, user.passwordHash))) {
       throw new UnauthorizedException("Invalid email or password");
     }
     return this.issueTokens(user);
@@ -80,8 +82,7 @@ export class AuthService {
 
     await this.prisma.otp.create({ data: { email, code, expiresAt } });
 
-    // TODO: Replace console.log with a real mail service when one is wired up
-    console.log(`[OTP] Password reset code for ${email}: ${code}`);
+    this.logger.warn("Password reset OTP generated without an email provider configured");
 
     return { message: "If that email is registered, an OTP has been sent." };
   }
@@ -140,8 +141,8 @@ export class AuthService {
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
 
-  private issueTokens(user: { id: string; email: string; role: string }) {
-    const payload = { sub: user.id, email: user.email, role: user.role };
+  private issueTokens(user: { id: string; email?: string | null; phone?: string | null; role: string }) {
+    const payload = { sub: user.id, email: user.email, phone: user.phone, role: user.role };
     return {
       user,
       access: this.jwt.sign(payload),

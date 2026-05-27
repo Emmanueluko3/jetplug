@@ -4,12 +4,13 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 enum UserRole {
-  USER
+  CUSTOMER
+  OPERATOR
   ADMIN
+  USER
   DRIVER
 }
 
@@ -17,76 +18,165 @@ enum BookingStatus {
   PENDING
   ACCEPTED
   EN_ROUTE
-  CHARGING
+  ARRIVED
+  IN_PROGRESS
   COMPLETED
   CANCELLED
+  CHARGING
+}
+
+enum ServiceType {
+  EMERGENCY
+  SCHEDULED
+  ON_LOCATION
+}
+
+enum ConnectorType {
+  TYPE_1
+  TYPE_2
+  CCS
+  CHADEMO
+  TESLA
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  REFUNDED
 }
 
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
-  passwordHash  String
-  firstName     String
-  lastName      String
-  phoneNumber   String?
-  role          UserRole       @default(USER)
-  profileImage  String?
-  bookings      Booking[]      @relation("CustomerBookings")
-  driverJobs    Booking[]      @relation("DriverBookings")
-  driverProfile DriverProfile?
-  vehicles      Vehicle[]
-  otps          Otp[]
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  id               String    @id @default(cuid())
+  phone            String?   @unique
+  email            String?   @unique
+  name             String?
+  avatar           String?
+  role             UserRole  @default(CUSTOMER)
+  isVerified       Boolean   @default(false)
+  isActive         Boolean   @default(true)
+  pushToken        String?
+  stripeCustomerId String?   @unique
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  passwordHash String?
+  firstName    String?
+  lastName     String?
+  phoneNumber  String?
+  profileImage String?
+
+  vehicles           Vehicle[]
+  bookingsAsCustomer Booking[]      @relation("CustomerBookings")
+  driverJobs         Booking[]      @relation("DriverBookings")
+  operatorProfile    Operator?
+  driverProfile      DriverProfile?
+  payments           Payment[]
+  ratingsGiven       Rating[]       @relation("RaterRatings")
+  ratingsReceived    Rating[]       @relation("RateeRatings")
+  otps               Otp[]
+
+  @@index([role])
+  @@index([phone])
+}
+
+model Operator {
+  id                  String          @id @default(cuid())
+  userId              String          @unique
+  user                User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isAvailable         Boolean         @default(false)
+  isVerified          Boolean         @default(false)
+  currentLat          Float?
+  currentLng          Float?
+  currentHeading      Float?
+  lastLocationAt      DateTime?
+  truckModel          String?
+  truckPlate          String?
+  supportedConnectors ConnectorType[]
+  maxKwhCapacity      Float           @default(50)
+  stripeAccountId     String?         @unique
+  rating              Float           @default(0)
+  totalRatings        Int             @default(0)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  bookings Booking[]
+  sessions Session[]
+
+  @@index([isAvailable, isVerified])
+  @@index([currentLat, currentLng])
 }
 
 model DriverProfile {
-  id                  String   @id @default(cuid())
-  userId              String   @unique
-  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  truckName           String?
-  plateNumber         String?
-  isAvailable         Boolean  @default(true)
-  latitude            Float?
-  longitude           Float?
-  lastLocationUpdate  DateTime?
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  truckName          String?
+  plateNumber        String?
+  isAvailable        Boolean  @default(true)
+  latitude           Float?
+  longitude          Float?
+  lastLocationUpdate DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 }
 
 model Vehicle {
-  id              String   @id @default(cuid())
-  brand           String
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  make            String?
+  brand           String?
   model           String
   year            Int
+  connectorType   ConnectorType?
+  portType        String?
   batteryCapacity Float
-  portType        String
+  licensePlate    String?
   plateNumber     String?
-  userId          String
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  bookings        Booking[]
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  isDefault       Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  bookings Booking[]
+
+  @@index([userId])
 }
 
 model Booking {
-  id                   String        @id @default(cuid())
-  invoiceId            String        @unique
-  customerId           String
-  customer             User          @relation("CustomerBookings", fields: [customerId], references: [id])
+  id            String        @id @default(cuid())
+  customerId    String
+  customer      User          @relation("CustomerBookings", fields: [customerId], references: [id])
+  operatorId    String?
+  operator      Operator?     @relation(fields: [operatorId], references: [id])
+  vehicleId     String?
+  vehicle       Vehicle?      @relation(fields: [vehicleId], references: [id])
+  serviceType   ServiceType   @default(ON_LOCATION)
+  status        BookingStatus @default(PENDING)
+  pickupLat     Float?
+  pickupLng     Float?
+  pickupAddress String?
+  scheduledAt   DateTime?
+  estimatedCost Float?
+  finalCost     Float?
+  estimatedEta  Int?
+  notes         String?
+  cancelReason  String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  invoiceId            String?   @unique
   driverId             String?
-  driver               User?         @relation("DriverBookings", fields: [driverId], references: [id])
-  status               BookingStatus @default(PENDING)
-  isEmergency          Boolean       @default(false)
-  rechargeAddress      String
+  driver               User?     @relation("DriverBookings", fields: [driverId], references: [id])
+  isEmergency          Boolean   @default(false)
+  rechargeAddress      String?
   originLat            Float?
   originLng            Float?
   destLat              Float?
   destLng              Float?
-  reservationAt        DateTime
-  carModel             String
-  vehicleId            String?
-  vehicle              Vehicle?      @relation(fields: [vehicleId], references: [id])
+  reservationAt        DateTime?
+  carModel             String?
   batteryLevel         Int?
   batteryTarget        Int?
   kilometresLeft       Int?
@@ -97,8 +187,93 @@ model Booking {
   duration             Float?
   comments             String?
   vehicleImageUrl      String?
-  createdAt            DateTime      @default(now())
-  updatedAt            DateTime      @updatedAt
+
+  session Session?
+  payment Payment?
+  rating  Rating?
+
+  @@index([customerId, status])
+  @@index([operatorId, status])
+  @@index([vehicleId])
+  @@index([createdAt])
+  @@index([scheduledAt])
+}
+
+model Session {
+  id           String    @id @default(cuid())
+  bookingId    String    @unique
+  booking      Booking   @relation(fields: [bookingId], references: [id])
+  operatorId   String
+  operator     Operator  @relation(fields: [operatorId], references: [id])
+  startedAt    DateTime?
+  endedAt      DateTime?
+  kwhDelivered Float?
+  costPerKwh   Float
+  totalCost    Float?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([operatorId])
+}
+
+model Payment {
+  id                    String        @id @default(cuid())
+  bookingId             String        @unique
+  booking               Booking       @relation(fields: [bookingId], references: [id])
+  userId                String
+  user                  User          @relation(fields: [userId], references: [id])
+  stripePaymentIntentId String?       @unique
+  amount                Float
+  currency              String        @default("usd")
+  status                PaymentStatus @default(PENDING)
+  receiptUrl            String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Rating {
+  id        String   @id @default(cuid())
+  bookingId String   @unique
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  raterId   String
+  rater     User     @relation("RaterRatings", fields: [raterId], references: [id])
+  rateeId   String
+  ratee     User     @relation("RateeRatings", fields: [rateeId], references: [id])
+  score     Int
+  comment   String?
+  createdAt DateTime @default(now())
+
+  @@index([raterId])
+  @@index([rateeId])
+}
+
+model ServiceZone {
+  id                  String   @id @default(cuid())
+  name                String
+  isActive            Boolean  @default(true)
+  polygon             Json
+  costPerKwh          Float
+  baseFee             Float
+  emergencyMultiplier Float    @default(1.5)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([isActive])
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  phone     String
+  code      String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([phone])
+  @@index([phone, used])
 }
 
 model PricingPlan {
@@ -130,4 +305,6 @@ model Otp {
   user      User?    @relation(fields: [email], references: [email], onDelete: Cascade)
   createdAt DateTime @default(now())
   expiresAt DateTime
+
+  @@index([email])
 }

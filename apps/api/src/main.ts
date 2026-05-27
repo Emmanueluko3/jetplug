@@ -7,18 +7,17 @@ import { AppModule } from "./app.module";
 import { json, urlencoded } from "express";
 
 async function bootstrap() {
-  // Ensure uploads directory exists for profile images
   mkdirSync(join(process.cwd(), "uploads", "profiles"), { recursive: true });
 
   const app = await NestFactory.create(AppModule, { bodyParser: false });
   const config = app.get(ConfigService);
+  const corsOrigins = config.get<string[]>("app.corsOrigins") ?? [];
 
   app.enableCors({
-    origin: config.get<string>("CORS_ORIGIN")?.split(",") ?? true,
+    origin: corsOrigins.length ? corsOrigins : true,
     credentials: true,
   });
 
-  // Increase payload size limit to support Base64 image uploads
   app.use(json({ limit: '50mb' }));
   app.use(urlencoded({ extended: true, limit: '50mb' }));
 
@@ -27,10 +26,11 @@ async function bootstrap() {
     new ValidationPipe({
       whitelist: true,
       transform: true,
+      forbidUnknownValues: false,
     }),
   );
 
-  await app.listen(config.get<number>("PORT") ?? 4000);
+  await app.listen(config.getOrThrow<number>("app.port"));
 }
 
 void bootstrap();

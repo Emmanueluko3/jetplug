@@ -9,6 +9,7 @@ import { AuthService } from "./auth.service";
 import { AuthResolver } from "./auth.resolver";
 import { JwtStrategy } from "./jwt.strategy";
 import { join } from "path";
+import { SignOptions } from "jsonwebtoken";
 
 @Module({
   imports: [
@@ -22,9 +23,9 @@ import { join } from "path";
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        secret: config.get<string>("JWT_SECRET") ?? "dev-secret",
+        secret: config.getOrThrow<string>("auth.jwtSecret"),
         signOptions: {
-          expiresIn: config.get<string>("JWT_EXPIRES_IN") ?? "15m",
+          expiresIn: config.getOrThrow<string>("auth.accessTokenTtl") as SignOptions["expiresIn"],
         },
       }),
     }),

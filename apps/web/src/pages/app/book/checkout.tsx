@@ -203,12 +203,13 @@ const CheckoutBooking: React.FC = () => {
               </span>
             ) : (
               <>
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => window.history.back()}
-                  className="w-full px-8 py-1.5 text-base text-primary-500 border border-primary-500 hover:text-white hover:bg-primary-500 flex justify-center items-center rounded-md bg-primary font-semibold transition-all shadow-sm hover:opacity-75"
+                  className="w-full"
                 >
                   {t("Back")}
-                </button>
+                </Button>
 
                 <Button
                   tooltip={

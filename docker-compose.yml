@@ -1,0 +1,111 @@
+name: jetplug
+
+services:
+  # ==========================================
+  # JetPlug Database (PostgreSQL 16)
+  # ==========================================
+  jetplug-db:
+    image: postgres:16-alpine
+    container_name: jetplug-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-jetplug}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jetplug}
+      POSTGRES_DB: ${POSTGRES_DB:-jetplug}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - jetplug_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jetplug} -d ${POSTGRES_DB:-jetplug}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - jetplug-network
+
+  # ==========================================
+  # JetPlug Redis (Cache & Realtime PubSub)
+  # ==========================================
+  jetplug-redis:
+    image: redis:7-alpine
+    container_name: jetplug-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - jetplug_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - jetplug-network
+
+  # ==========================================
+  # JetPlug API (NestJS + Prisma + GraphQL)
+  # ==========================================
+  jetplug-api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: jetplug-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-jetplug}:${POSTGRES_PASSWORD:-jetplug}@jetplug-db:5432/${POSTGRES_DB:-jetplug}?schema=public
+      REDIS_URL: redis://jetplug-redis:6379
+      JWT_SECRET: ${JWT_SECRET:-jetplug-super-secret-jwt-key-min-32-chars!}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-jetplug-refresh-secret-min-32-chars!}
+      JWT_ACCESS_EXPIRES_IN: 15m
+      JWT_REFRESH_EXPIRES_IN: 30d
+      APP_URL: ${APP_URL:-http://localhost:4000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_PHONE_NUMBER: ${TWILIO_PHONE_NUMBER:-}
+    ports:
+      - "4000:4000"
+    depends_on:
+      jetplug-db:
+        condition: service_healthy
+      jetplug-redis:
+        condition: service_healthy
+    networks:
+      - jetplug-network
+
+  # ==========================================
+  # JetPlug Web App (Next.js Dashboard & Site)
+  # ==========================================
+  jetplug-web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: jetplug-web
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000/api}
+      NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${NEXT_PUBLIC_GOOGLE_MAPS_API_KEY:-}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - jetplug-api
+    networks:
+      - jetplug-network
+
+volumes:
+  jetplug_pgdata:
+    name: jetplug_pgdata
+  jetplug_redisdata:
+    name: jetplug_redisdata
+
+networks:
+  jetplug-network:
+    name: jetplug-network
+    driver: bridge

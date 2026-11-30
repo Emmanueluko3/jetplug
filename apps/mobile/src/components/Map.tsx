@@ -1,6 +1,7 @@
 import React from "react";
 import { StyleSheet, View, ViewStyle } from "react-native";
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from "react-native-maps";
+import { colors } from "@jetplug/ui";
 
 interface Coordinate {
   latitude: number;
@@ -54,7 +55,7 @@ const Map: React.FC<MapProps> = ({
           <Polyline
             coordinates={polyline}
             strokeWidth={4}
-            strokeColor="#1E90FF"
+            strokeColor={colors.primary}
           />
         )}
       </MapView>

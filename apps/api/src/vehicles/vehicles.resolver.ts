@@ -5,7 +5,7 @@ import { Vehicle } from "./vehicle.entity";
 import { CreateVehicleDto } from "./dto/create-vehicle.dto";
 import { GqlAuthGuard } from "../auth/gql-auth.guard";
 import { CurrentUser } from "../auth/current-user.decorator";
-import { AuthUser } from "@mobilcharge/types";
+import { AuthUser } from "@jetplug/types";
 
 @Resolver(() => Vehicle)
 @UseGuards(GqlAuthGuard)

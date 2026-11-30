@@ -1,20 +1,20 @@
 {
   "expo": {
-    "name": "MobilCharge",
-    "slug": "mobilcharge",
-    "scheme": "mobilcharge",
+    "name": "JetPlug",
+    "slug": "jetplug",
+    "scheme": "jetplug",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "assetBundlePatterns": [
       "**/*"
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "ca.mobilcharge.app"
+      "bundleIdentifier": "ca.jetplug.app"
     },
     "android": {
-      "package": "ca.mobilcharge.app"
+      "package": "ca.jetplug.app"
     },
     "extra": {
       "apiUrl": "http://localhost:4000/api"

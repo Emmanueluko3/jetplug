@@ -1,6 +1,6 @@
-# MobilCharge Monorepo
+# JetPlug Monorepo
 
-MobilCharge is organized as a TypeScript monorepo for the web app, mobile app, backend API, and shared packages.
+JetPlug is organized as a TypeScript monorepo for the web app, mobile app, backend API, and shared packages.
 
 ## Project Structure
 
@@ -55,6 +55,27 @@ Default local URLs:
 - API: http://localhost:4000/api
 - API health: http://localhost:4000/api/health
 
+## Docker Deployment
+
+Run the entire JetPlug platform (API, Web, PostgreSQL, and Redis) using Docker Compose:
+
+```bash
+docker compose up -d --build
+```
+
+Services:
+- **Web App**: http://localhost:3000
+- **API**: http://localhost:4000/api
+- **API Health**: http://localhost:4000/api/health
+- **PostgreSQL**: `localhost:5432` (`user: jetplug`, `db: jetplug`)
+- **Redis**: `localhost:6379`
+
+To view logs or stop:
+```bash
+docker compose logs -f
+docker compose down
+```
+
 ## Build and Quality
 
 ```bash
@@ -75,8 +96,8 @@ npm run db:seed
 
 Seed credentials:
 
-- `admin@mobilcharge.ca` / `MobilCharge123!`
-- `driver@mobilcharge.ca` / `MobilCharge123!`
+- `admin@jetplug.ca` / `JetPlug123!`
+- `driver@jetplug.ca` / `JetPlug123!`
 
 ## Migration Notes
 

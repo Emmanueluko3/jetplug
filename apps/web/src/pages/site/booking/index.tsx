@@ -49,7 +49,7 @@ const Reservation: React.FC = () => {
       <div className="flex flex-col items-center justify-center px-4 lg:px-36 py-16">
         <h2 className="text-xl lg:text-4xl font-bold mb-10 lg:mb-16 text-center">
           {t(
-            "Choose sustainable and convenient mobility by booking your charging service with MobilCharge now"
+            "Choose sustainable and convenient mobility by booking your charging service with JetPlug now"
           )}
         </h2>
         <Link
@@ -124,8 +124,8 @@ const Reservation: React.FC = () => {
             {
               icon: faEnvelope,
               text: t("Email"),
-              link: "mailto:Info@mobilcharge.ca",
-              subtext: "Info@mobilcharge.ca",
+              link: "mailto:info@jetplug.ca",
+              subtext: "info@jetplug.ca",
             },
           ].map((item, index) => (
             <Link

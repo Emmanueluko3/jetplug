@@ -55,7 +55,7 @@ const Pricing: React.FC = () => {
       text: t(`Are you sure you want to unsubscribe to ${plan_title} plan?`),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#428bca",
+      confirmButtonColor: "#00D285",
       cancelButtonColor: "#54577A",
       confirmButtonText: t("Confirm"),
       cancelButtonText: t("Cancel"),

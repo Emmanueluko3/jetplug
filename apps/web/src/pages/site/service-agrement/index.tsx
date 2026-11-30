@@ -14,7 +14,7 @@ const ServiceAgreement: React.FC = () => {
       </h2>
       <p className="mb-6">
         {t(
-          "This Service Agreement is entered into by and between MobilCharge and the every customer, for electric vehicle mobile charging services."
+          "This Service Agreement is entered into by and between JetPlug and the every customer, for electric vehicle mobile charging services."
         )}
       </p>
 
@@ -22,12 +22,12 @@ const ServiceAgreement: React.FC = () => {
         {[
           {
             title: "Services Provided",
-            text: "MobilCharge agrees to provide mobile charging services for electric vehicles as requested by the Customer.",
+            text: "JetPlug agrees to provide mobile charging services for electric vehicles as requested by the Customer.",
           },
 
           {
             title: "Service Availability",
-            text: "Services are subject to availability and may vary based on location and demand. MobilCharge will make reasonable efforts to provide timely service.",
+            text: "Services are subject to availability and may vary based on location and demand. JetPlug will make reasonable efforts to provide timely service.",
           },
 
           {
@@ -42,7 +42,7 @@ const ServiceAgreement: React.FC = () => {
 
           {
             title: "Liability and Warranty",
-            text: "MobilCharge is not liable for any damages or losses arising from the use of our services. Our services are provided 'as is' without any warranties.",
+            text: "JetPlug is not liable for any damages or losses arising from the use of our services. Our services are provided 'as is' without any warranties.",
           },
 
           {

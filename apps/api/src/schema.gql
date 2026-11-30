@@ -4,7 +4,9 @@
 
 type AuthResponse {
   access: String!
+  accessToken: String!
   refresh: String!
+  refreshToken: String!
   user: User!
 }
 
@@ -87,10 +89,10 @@ type Driver {
   createdAt: DateTime!
   driverProfile: DriverProfile
   email: String!
-  firstName: String!
+  firstName: String
   id: String!
   is_superuser: Boolean!
-  lastName: String!
+  lastName: String
   phoneNumber: String
   profileImage: String
   role: UserRole!
@@ -116,13 +118,16 @@ type Mutation {
   createBooking(input: CreateBookingDto!): Booking!
   createVehicle(input: CreateVehicleDto!): Vehicle!
   login(input: LoginDto!): AuthResponse!
+  refreshToken(token: String!): AuthResponse!
   register(input: RegisterDto!): AuthResponse!
   removeVehicle(id: ID!): Vehicle!
   requestPasswordReset(input: PasswordResetRequestDto!): String!
   resetPassword(input: ResetPasswordDto!): String!
+  sendOtp(phone: String!): Boolean!
   updateBookingStatus(id: String!, input: UpdateBookingStatusDto!): Booking!
   updatePassword(input: UpdatePasswordDto!): User!
   updateProfile(input: UpdateProfileDto!): User!
+  verifyOtp(code: String!, phone: String!): AuthResponse!
   verifyResetCode(input: VerifyResetCodeDto!): String!
 }
 
@@ -172,6 +177,10 @@ input ResetPasswordDto {
   password: String!
 }
 
+type Subscription {
+  bookingStatusChanged(bookingId: String!): Booking!
+}
+
 input UpdateBookingStatusDto {
   status: BookingStatus!
 }
@@ -191,10 +200,10 @@ input UpdateProfileDto {
 type User {
   createdAt: DateTime!
   email: String!
-  firstName: String!
+  firstName: String
   id: String!
   is_superuser: Boolean!
-  lastName: String!
+  lastName: String
   phoneNumber: String
   profileImage: String
   role: UserRole!

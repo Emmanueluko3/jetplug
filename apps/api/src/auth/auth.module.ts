@@ -8,6 +8,7 @@ import { PrismaModule } from "../prisma/prisma.module";
 import { AuthService } from "./auth.service";
 import { AuthResolver } from "./auth.resolver";
 import { JwtStrategy } from "./jwt.strategy";
+import { SmsService } from "./sms.service";
 import { join } from "path";
 import { SignOptions } from "jsonwebtoken";
 
@@ -30,7 +31,7 @@ import { SignOptions } from "jsonwebtoken";
       }),
     }),
   ],
-  providers: [AuthService, AuthResolver, JwtStrategy],
+  providers: [AuthService, AuthResolver, JwtStrategy, SmsService],
   exports: [AuthService],
 })
 export class AuthModule {}

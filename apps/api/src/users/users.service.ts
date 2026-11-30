@@ -11,6 +11,10 @@ export class UsersService {
     return this.prisma.user.findUnique({ where: { email } });
   }
 
+  findByPhone(phone: string) {
+    return this.prisma.user.findUnique({ where: { phone } });
+  }
+
   findById(id: string) {
     return this.prisma.user.findUnique({ where: { id } });
   }
@@ -24,6 +28,28 @@ export class UsersService {
     role?: UserRole;
   }) {
     return this.prisma.user.create({ data: input });
+  }
+
+  createPhoneCustomer(phone: string) {
+    return this.prisma.user.create({
+      data: {
+        phone,
+        phoneNumber: phone,
+        isVerified: true,
+        role: UserRole.CUSTOMER,
+      },
+    });
+  }
+
+  markPhoneVerified(id: string, phone: string) {
+    return this.prisma.user.update({
+      where: { id },
+      data: {
+        phone,
+        phoneNumber: phone,
+        isVerified: true,
+      },
+    });
   }
 
   list(args: Prisma.UserFindManyArgs = {}) {

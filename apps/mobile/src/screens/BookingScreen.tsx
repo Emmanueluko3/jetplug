@@ -1,4 +1,4 @@
-import { colors } from "@mobilcharge/ui";
+import { colors } from "@jetplug/ui";
 import React, { useState, useEffect } from "react";
 import { StyleSheet, Text, View, TouchableOpacity, TextInput, ActivityIndicator, Alert } from "react-native";
 import * as Location from 'expo-location';
@@ -8,6 +8,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useMutation } from "@apollo/client/react";
 import { CREATE_BOOKING_MUTATION } from "../services/queries";
 import { useTranslation } from "react-i18next";
+import { getStoredAccessToken } from "../services/apolloClient";
 
 const STEPS = ["Pick Location", "Vehicle Details", "Charge Goal", "Confirm Booking"];
 
@@ -58,6 +59,12 @@ export function BookingScreen({ navigation }: any) {
 
   const handleSubmit = async () => {
     try {
+      const token = await getStoredAccessToken();
+      if (!token || token === "undefined") {
+        Alert.alert(t("Sign in required"), t("Please log in before creating a booking."));
+        return;
+      }
+
       const payload = {
         rechargeAddress: "Pinned Location",
         originLat: form.location?.latitude,
@@ -73,7 +80,7 @@ export function BookingScreen({ navigation }: any) {
 
       if (data?.createBooking) {
         Alert.alert(t("Success"), t("Booking created successfully!"));
-        navigation.navigate("Tracking", { invoiceId: data.createBooking.invoiceId });
+        navigation?.navigate?.("Tracking", { invoiceId: data.createBooking.invoiceId });
       }
     } catch (error: any) {
       const msg = error.graphQLErrors?.[0]?.message || error.message || t("Failed to create booking");
@@ -85,7 +92,7 @@ export function BookingScreen({ navigation }: any) {
     <Screen>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => setStep(s => s - 1)} disabled={step === 1}>
-          <Ionicons name="chevron-back" size={24} color={step === 1 ? "transparent" : "#000"} />
+          <Ionicons name="chevron-back" size={24} color={step === 1 ? "transparent" : "#fff"} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{STEPS[step - 1]}</Text>
         <View style={{ width: 24 }} />
@@ -137,8 +144,8 @@ export function BookingScreen({ navigation }: any) {
           disabled={isSubmitting}
           onPress={() => step < 4 ? handleNextStep() : handleSubmit()}
         >
-          {isSubmitting ? <ActivityIndicator color="#fff" /> : (
-            <Text style={styles.mainButtonText}>{step === 4 ? t("Confirm & Request") : t("Next")}</Text>
+          {isSubmitting ? <ActivityIndicator color="#0F172A" /> : (
+            <Text style={styles.mainButtonText}>{step === 4 ? t("Request Charge") : t("Next")}</Text>
           )}
         </TouchableOpacity>
       </View>
@@ -149,7 +156,7 @@ export function BookingScreen({ navigation }: any) {
 const InputGroup = ({ label, value, onChange }: any) => (
   <View style={{ marginBottom: 12 }}>
     <Text style={styles.label}>{label}</Text>
-    <TextInput keyboardType="numeric" style={styles.input} value={value} onChangeText={onChange} />
+    <TextInput keyboardType="numeric" style={styles.input} value={value} onChangeText={onChange} placeholderTextColor="#64748B" />
   </View>
 );
 
@@ -161,23 +168,23 @@ const SummaryRow = ({ label, value, isBold }: any) => (
 );
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 16, borderBottomWidth: 1, borderBottomColor: "#eee" },
-  headerTitle: { fontSize: 18, fontWeight: "700" },
+  container: { flex: 1, backgroundColor: colors.backgroundDark },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 16, borderBottomWidth: 1, borderBottomColor: colors.borderDark, backgroundColor: colors.backgroundDark },
+  headerTitle: { fontSize: 18, fontWeight: "700", color: colors.textLight },
   mapWrapper: { flex: 1 },
-  bottomSheet: { backgroundColor: "#fff", padding: 24, borderTopLeftRadius: 24, borderTopRightRadius: 24, elevation: 5, shadowOpacity: 0.1, shadowRadius: 10 },
-  stepTitle: { fontSize: 22, fontWeight: "800", marginBottom: 8 },
-  stepSubtitle: { fontSize: 14, color: "#666", marginBottom: 16 },
-  input: { backgroundColor: "#F5F7FA", borderRadius: 12, padding: 16, borderWidth: 1, borderColor: "#E1E4E8", marginBottom: 12 },
-  label: { fontSize: 14, fontWeight: "600", marginBottom: 8 },
-  chip: { padding: 12, borderRadius: 20, borderWidth: 1, borderColor: "#ddd", alignSelf: "flex-start" },
-  chipActive: { backgroundColor: "#FFEBEE", borderColor: "#FF5252" },
-  chipText: { color: "#666", fontWeight: "600" },
-  chipTextActive: { color: "#FF5252" },
-  summaryCard: { backgroundColor: "#F8FAFC", padding: 16, borderRadius: 16, marginBottom: 20 },
+  bottomSheet: { backgroundColor: colors.surfaceDark, padding: 24, borderTopLeftRadius: 24, borderTopRightRadius: 24, elevation: 5, shadowOpacity: 0.2, shadowRadius: 10, shadowColor: "#000" },
+  stepTitle: { fontSize: 22, fontWeight: "800", marginBottom: 8, color: colors.textLight },
+  stepSubtitle: { fontSize: 14, color: "#94A3B8", marginBottom: 16 },
+  input: { backgroundColor: colors.backgroundDark, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: colors.borderDark, marginBottom: 12, color: colors.textLight },
+  label: { fontSize: 14, fontWeight: "600", marginBottom: 8, color: colors.textLight },
+  chip: { padding: 12, borderRadius: 20, borderWidth: 1, borderColor: colors.borderDark, alignSelf: "flex-start", backgroundColor: colors.backgroundDark },
+  chipActive: { backgroundColor: "rgba(245, 158, 11, 0.15)", borderColor: colors.alert },
+  chipText: { color: "#94A3B8", fontWeight: "600" },
+  chipTextActive: { color: colors.alert },
+  summaryCard: { backgroundColor: colors.backgroundDark, padding: 16, borderRadius: 16, marginBottom: 20, borderWidth: 1, borderColor: colors.borderDark },
   summaryRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 8 },
-  summaryLabel: { color: "#64748B" },
-  summaryValue: { fontWeight: "600" },
+  summaryLabel: { color: "#94A3B8" },
+  summaryValue: { fontWeight: "600", color: colors.textLight },
   mainButton: { backgroundColor: colors.primary, padding: 18, borderRadius: 16, alignItems: "center", marginTop: 10 },
-  mainButtonText: { color: "#fff", fontSize: 18, fontWeight: "700" },
+  mainButtonText: { color: colors.backgroundDark, fontSize: 18, fontWeight: "800" },
 });

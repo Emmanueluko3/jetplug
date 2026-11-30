@@ -14,7 +14,7 @@ const TermsAndConditions: React.FC = () => {
       </h2>
       <p className="mb-6">
         {t(
-          "Welcome to www.mobilecharge.ca. By accessing and using our services, you agree to comply with and be bound by the following terms and conditions. Please read them carefully."
+          "Welcome to www.jetplug.ca. By accessing and using our services, you agree to comply with and be bound by the following terms and conditions. Please read them carefully."
         )}
       </p>
 
@@ -27,7 +27,7 @@ const TermsAndConditions: React.FC = () => {
 
           {
             title: "Services",
-            text: "MobilCharge offers electric vehicle mobile charging services. The availability of services may vary based on location and demand.",
+            text: "JetPlug offers electric vehicle mobile charging services. The availability of services may vary based on location and demand.",
           },
 
           {
@@ -42,7 +42,7 @@ const TermsAndConditions: React.FC = () => {
 
           {
             title: "Limitation of Liability",
-            text: "MobilCharge is not liable for any indirect, incidental, or consequential damages arising from the use of our services.",
+            text: "JetPlug is not liable for any indirect, incidental, or consequential damages arising from the use of our services.",
           },
 
           {

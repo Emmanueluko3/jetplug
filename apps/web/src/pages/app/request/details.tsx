@@ -57,7 +57,7 @@ const RequestDetails: React.FC = () => {
       text: confirmationMessage,
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#428bca",
+      confirmButtonColor: "#00D285",
       cancelButtonColor: "#54577A",
       confirmButtonText: t("Confirm"),
       cancelButtonText: t("Cancel"),

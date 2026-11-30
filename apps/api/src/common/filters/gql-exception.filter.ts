@@ -14,6 +14,7 @@ const statusCodeMap: Record<number, string> = {
   [HttpStatus.NOT_FOUND]: "NOT_FOUND",
   [HttpStatus.BAD_REQUEST]: "VALIDATION_ERROR",
   [HttpStatus.CONFLICT]: "BOOKING_CONFLICT",
+  [HttpStatus.TOO_MANY_REQUESTS]: "VALIDATION_ERROR",
 };
 
 @Catch()

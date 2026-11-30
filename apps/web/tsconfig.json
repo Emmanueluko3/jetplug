@@ -7,6 +7,8 @@
     "moduleResolution": "Bundler",
     "baseUrl": ".",
     "paths": {
+      "@jetplug/types": ["../../packages/types/src"],
+      "@jetplug/ui": ["../../packages/ui/src"],
       "@mobilcharge/types": ["../../packages/types/src"],
       "@mobilcharge/ui": ["../../packages/ui/src"]
     },

@@ -108,7 +108,7 @@ const BookForm: React.FC<{ isLoading: boolean; onSubmit: (data: any) => void; bo
               <div className="flex justify-between"><span>{t("Charge")}</span><span className="text-primary">{form.battery_level}% → {form.battery_target}%</span></div>
               <div className="border-t pt-3 flex justify-between font-bold text-xl"><span>{t("Price")}</span><span>$45.00</span></div>
             </div>
-            <div className="flex gap-4"><Button variant="outline" onClick={() => setStep(3)}>{t("Back")}</Button><Button type="submit" isLoading={isLoading} onClick={() => onSubmit(form)} className="flex-1">{t("Confirm")}</Button></div>
+            <div className="flex gap-4"><Button variant="outline" onClick={() => setStep(3)}>{t("Back")}</Button><Button type="submit" isLoading={isLoading} onClick={() => onSubmit(form)} className="flex-1">{t("Request Charge")}</Button></div>
           </div>
         )}
       </div>

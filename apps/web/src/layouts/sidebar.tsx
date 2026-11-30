@@ -3,6 +3,7 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import Logo from "../assets/images/logo.png";
+import JetPlugLogo from "../components/common/logo";
 import { useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCalendarDays } from "@fortawesome/free-regular-svg-icons";
@@ -126,25 +127,25 @@ const Sidebar: React.FC = () => {
 
   return (
     <div className="pl-16 w-full bg-[#fff] h-fit p-10">
-      <Link to="/" className="">
-        <img src={Logo} alt="Logo" className="h-10 lg:h-12" />
+      <Link to="/" className="flex items-center">
+        <JetPlugLogo className="h-9 lg:h-11 w-auto" />
       </Link>
       <div className="flex mt-12 flex-col w-full h-full justify-between">
         {navLinks.map((link, index) => (
           <Link to={link.href} key={index} className="my-3">
             <h3
-              className={`px-6 py-2.5 rounded-lg ${
+              className={`px-6 py-2.5 rounded-xl transition-all ${
                 location === link.href
                   ? link.href === "emergency"
-                    ? "text-red-500 bg-red-50"
-                    : "text-black bg-gray-100 border"
+                    ? "text-[#F59E0B] bg-[#F59E0B]/10 font-bold"
+                    : "text-[#0F172A] bg-[#00D285]/15 border-l-4 border-primary-500 font-bold"
                   : link.href === "emergency"
-                  ? "text-red-500"
-                  : "text-gray-500"
+                  ? "text-[#F59E0B]"
+                  : "text-slate-500"
               } flex items-center font-medium ${
                 link.href === "emergency"
-                  ? "lg:hover:text-red-500 lg:hover:bg-red-50"
-                  : "lg:hover:bg-gray-100 lg:hover:text-black"
+                  ? "lg:hover:text-[#F59E0B] lg:hover:bg-[#F59E0B]/10"
+                  : "lg:hover:bg-slate-100 lg:hover:text-[#0F172A]"
               } text-base`}
             >
               <span className="mr-3">{link.icon}</span> {link.label}

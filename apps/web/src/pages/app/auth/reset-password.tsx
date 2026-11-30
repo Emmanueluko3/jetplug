@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import MobileChargeBus from "../../../assets/images/MobileChargebus.png";
 import Logo from "../../../assets/images/logo.png";
+import JetPlugLogo from "../../../components/common/logo";
 import { Button } from "../../../components/common/button";
 import { InputIcon } from "../../../components/common/input";
 import { useTranslation } from "react-i18next";
@@ -114,15 +115,16 @@ const ResetPassword: React.FC = () => {
   return (
     <div
       style={{
-        background: `url('${MobileChargeBus}')`,
+        backgroundImage: `linear-gradient(rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.75)), url('${MobileChargeBus}')`,
         backgroundRepeat: "no-repeat",
         backgroundPosition: "center",
+        backgroundSize: "cover",
       }}
-      className="w-full flex items-center justify-center h-screen py-6"
+      className="w-full flex items-center justify-center min-h-screen py-10 px-4"
     >
-      <div className="p-5 lg:p-7 lg:px-10 w-full lg:w-4/12 flex flex-col justify-center items-center bg-white rounded-lg lg:drop-shadow-lg text-center">
-        <Link to="/" className="mb-6 lg:mb-8">
-          <img src={Logo} alt="Logo" className="h-10 lg:h-16" />
+      <div className="p-8 lg:p-10 w-full max-w-md flex flex-col justify-center items-center bg-white rounded-2xl shadow-2xl border border-slate-100 text-center">
+        <Link to="/" className="mb-6 lg:mb-8 flex items-center justify-center">
+          <JetPlugLogo className="h-11 lg:h-14 w-auto" />
         </Link>
 
         <h2 className="font-semibold text-3xl mb-3 text-center">

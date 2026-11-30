@@ -1,52 +1,44 @@
-import React, { useEffect, useState } from "react";
-import { StyleSheet, Text, View, Dimensions, TouchableOpacity } from "react-native";
-import { io, Socket } from "socket.io-client";
-import { Screen } from "../components/Screen";
-import Map from "../components/Map";
 import { Ionicons } from "@expo/vector-icons";
-import { colors } from "@mobilcharge/ui";
+import { colors } from "@jetplug/ui";
+import React, { useEffect, useState } from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Screen } from "../components/Screen";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@apollo/client/react";
-import { GET_BOOKING_BY_INVOICE } from "../services/queries";
+import Map from "../components/Map";
+import { io } from "socket.io-client";
 
-const SOCKET_URL = process.env.EXPO_PUBLIC_API_URL?.replace('/api', '') || "http://localhost:4000";
+interface TrackingScreenProps {
+  route: {
+    params: {
+      booking: any;
+      driverId?: string;
+    };
+  };
+  navigation: any;
+}
 
-export function TrackingScreen({ route, navigation }: any) {
+export function TrackingScreen({ route, navigation }: TrackingScreenProps) {
   const { t } = useTranslation();
-  const { invoiceId } = route.params || { invoiceId: "mock-invoice" };
+  const { booking, driverId } = route.params;
 
-  const { data: bookingData, loading } = useQuery<any>(GET_BOOKING_BY_INVOICE, {
-    variables: { invoiceId },
-    fetchPolicy: "network-only",
+  const [driverLocation, setDriverLocation] = useState<{
+    latitude: number;
+    longitude: number;
+  }>({
+    latitude: booking?.lat || 45.5017,
+    longitude: booking?.lng || -73.5673,
   });
 
-  const booking = bookingData?.bookingByInvoice;
-  const driverId = booking?.driver?.id || "mock-driver";
-
-  const [driverLocation, setDriverLocation] = useState({
-    latitude: 6.5244,
-    longitude: 3.3792,
-  });
-  const [status, setStatus] = useState("PENDING");
-  const [eta, setEta] = useState("Calculating...");
+  const [status, setStatus] = useState<string>(booking?.status || "PENDING");
+  const [eta, setEta] = useState<string>("15 mins");
 
   useEffect(() => {
-    if (booking?.status) {
-      setStatus(booking.status);
-    }
-  }, [booking]);
+    const socket = io("http://localhost:4000");
 
-  useEffect(() => {
-    const socket: Socket = io(SOCKET_URL);
-
-    socket.on("connect", () => {
-      console.log("Connected to tracking socket");
-    });
-
-    socket.on(`driverLocation:${driverId}`, (data: any) => {
+    socket.on(`driverLocation:${driverId}`, (location: any) => {
       setDriverLocation({
-        latitude: data.latitude,
-        longitude: data.longitude,
+        latitude: location.latitude,
+        longitude: location.longitude,
       });
     });
 
@@ -63,7 +55,7 @@ export function TrackingScreen({ route, navigation }: any) {
     <Screen>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="close" size={28} color="#000" />
+          <Ionicons name="close" size={28} color="#FFFFFF" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t("Live Tracking")}</Text>
         <View style={{ width: 28 }} />
@@ -100,7 +92,7 @@ export function TrackingScreen({ route, navigation }: any) {
 
         <View style={styles.driverInfo}>
           <View style={styles.avatarPlaceholder}>
-            <Ionicons name="person" size={24} color="#fff" />
+            <Ionicons name="person" size={24} color="#FFFFFF" />
           </View>
           <View style={styles.driverDetails}>
             <Text style={styles.driverName}>
@@ -109,7 +101,7 @@ export function TrackingScreen({ route, navigation }: any) {
             <Text style={styles.truckInfo}>{t("Charging Truck")}</Text>
           </View>
           <TouchableOpacity style={styles.callButton}>
-            <Ionicons name="call" size={20} color="#fff" />
+            <Ionicons name="call" size={20} color={colors.backgroundDark} />
           </TouchableOpacity>
         </View>
       </View>
@@ -120,33 +112,37 @@ export function TrackingScreen({ route, navigation }: any) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: colors.backgroundDark,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     padding: 16,
-    backgroundColor: "#fff",
+    backgroundColor: colors.backgroundDark, // Deep Charcoal (#0F172A)
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderDark,
     zIndex: 10,
   },
   headerTitle: {
     fontSize: 18,
     fontWeight: "700",
+    color: colors.textLight, // Crisp Off-White (#F8FAFC)
   },
   bottomCard: {
     position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: "#fff",
+    backgroundColor: colors.surfaceDark, // Deep Charcoal surface (#1E293B)
     padding: 24,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.1,
+    shadowOpacity: 0.3,
     shadowRadius: 10,
-    elevation: 5,
+    elevation: 8,
   },
   statusRow: {
     flexDirection: "row",
@@ -156,28 +152,30 @@ const styles = StyleSheet.create({
   },
   statusLabel: {
     fontSize: 14,
-    color: "#64748B",
+    color: "#94A3B8",
     marginBottom: 4,
   },
   statusValue: {
     fontSize: 24,
     fontWeight: "800",
-    color: colors.primary,
+    color: colors.primary, // Electric Teal (#00D285)
   },
   etaBadge: {
-    backgroundColor: "#F0F7FF",
+    backgroundColor: "rgba(245, 158, 11, 0.15)", // Warm Amber tint
+    borderColor: colors.alert, // Warm Amber (#F59E0B)
+    borderWidth: 1,
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 12,
   },
   etaText: {
-    color: colors.primary,
-    fontWeight: "700",
+    color: colors.alert, // Warm Amber (#F59E0B) for Charger en route / ETA
+    fontWeight: "800",
     fontSize: 16,
   },
   divider: {
     height: 1,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: colors.borderDark,
     marginBottom: 20,
   },
   driverInfo: {
@@ -188,7 +186,7 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: "#CBD5E1",
+    backgroundColor: colors.borderDark,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -199,15 +197,15 @@ const styles = StyleSheet.create({
   driverName: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#1E293B",
+    color: colors.textLight,
   },
   truckInfo: {
     fontSize: 14,
-    color: "#64748B",
+    color: "#94A3B8",
     marginTop: 2,
   },
   callButton: {
-    backgroundColor: "#22C55E",
+    backgroundColor: colors.primary, // Electric Teal (#00D285)
     width: 44,
     height: 44,
     borderRadius: 22,

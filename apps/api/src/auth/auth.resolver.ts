@@ -9,7 +9,7 @@ import { AuthResponse } from "./auth.entity";
 import { User } from "../users/user.entity";
 import { GqlAuthGuard } from "./gql-auth.guard";
 import { CurrentUser } from "./current-user.decorator";
-import { AuthUser } from "@mobilcharge/types";
+import { AuthUser } from "@jetplug/types";
 
 @Resolver()
 export class AuthResolver {
@@ -26,6 +26,24 @@ export class AuthResolver {
   @Mutation(() => AuthResponse)
   login(@Args("input") dto: LoginDto) {
     return this.auth.login(dto);
+  }
+
+  @Mutation(() => Boolean)
+  sendOtp(@Args("phone") phone: string) {
+    return this.auth.sendOtp(phone);
+  }
+
+  @Mutation(() => AuthResponse)
+  verifyOtp(
+    @Args("phone") phone: string,
+    @Args("code") code: string,
+  ) {
+    return this.auth.verifyOtp(phone, code);
+  }
+
+  @Mutation(() => AuthResponse)
+  refreshToken(@Args("token") token: string) {
+    return this.auth.refreshToken(token);
   }
 
   @Mutation(() => String)

@@ -64,13 +64,13 @@ const About: React.FC = () => {
           <div className="">
             <p className="text-sm font-medium">
               {t(
-                "In a constantly evolving world, electric mobility is becoming the norm, but challenges remain. MobilCharge is the pioneer of at-home or workplace electric vehicle charging services in Montreal. Our mission is simple: eliminate the barriers preventing you from fully enjoying your electric car."
+                "In a constantly evolving world, electric mobility is becoming the norm, but challenges remain. JetPlug is the pioneer of at-home or workplace electric vehicle charging services in Montreal. Our mission is simple: eliminate the barriers preventing you from fully enjoying your electric car."
               )}
             </p>
             <blockquote className="p-20 border my-4">
               <p className="text-xl text-gray-500 leading-8">
                 {t(
-                  "TELL US WHEN AND WHERE YOU NEED US, AND MOBILCHARGE WILL BE THERE FOR YOU."
+                  "TELL US WHEN AND WHERE YOU NEED US, AND JETPLUG WILL BE THERE FOR YOU."
                 ).toLocaleUpperCase()}
               </p>
             </blockquote>
@@ -82,19 +82,19 @@ const About: React.FC = () => {
           </div>
           <div className="">
             <p className="text-sm font-medium mb-4">
-              {t("The unbeatable benefits of mobile charging with MobilCharge")}
+              {t("The unbeatable benefits of mobile charging with JetPlug")}
             </p>
             <ul className="list-disc ml-10 mb-4">
               <li className="text-sm leading-6">
                 <span className="font-bold">{t("Charging freedom")}</span> :{" "}
                 {t(
-                  "No more fixed charging station constraints. MobilCharge offers the flexibility to charge your electric vehicle wherever you are. Whether you’re at home, at work, or elsewhere, we come to you."
+                  "No more fixed charging station constraints. JetPlug offers the flexibility to charge your electric vehicle wherever you are. Whether you’re at home, at work, or elsewhere, we come to you."
                 )}
               </li>
               <li className="text-sm leading-6">
                 <span className="font-bold">{t("Time-saving")}</span> :{" "}
                 {t(
-                  "Modern life is hectic, and every minute counts. With MobilCharge, say goodbye to time-consuming stops at charging stations. We bring charging to your door, reducing unnecessary time loss. Goodbye installation hassle : For those who can’t install a home charging station, MobilCharge offers mobile charging. No need for costly modifications or complicated permits. We’re here to make your life easier. On-demand service : We adapt to your busy schedule. Tell us where and when, and we’ll be there."
+                  "Modern life is hectic, and every minute counts. With JetPlug, say goodbye to time-consuming stops at charging stations. We bring charging to your door, reducing unnecessary time loss. Goodbye installation hassle : For those who can’t install a home charging station, JetPlug offers mobile charging. No need for costly modifications or complicated permits. We’re here to make your life easier. On-demand service : We adapt to your busy schedule. Tell us where and when, and we’ll be there."
                 )}
               </li>
               <li className="text-sm leading-6">
@@ -103,7 +103,7 @@ const About: React.FC = () => {
                 </span>{" "}
                 :
                 {t(
-                  "For those who can’t install a home charging station, MobilCharge offers mobile charging. No need for costly modifications or complicated permits. We’re here to make your life easier."
+                  "For those who can’t install a home charging station, JetPlug offers mobile charging. No need for costly modifications or complicated permits. We’re here to make your life easier."
                 )}
               </li>
               <li className="text-sm leading-6">
@@ -115,26 +115,26 @@ const About: React.FC = () => {
             </ul>
             <p className="text-sm font-medium">
               {t(
-                "MobilCharge represents the future of electric mobility, a future without constraints or compromises. Join us to embrace the freedom of mobile charging at home or at work. Redefine your electric driving experience with MobilCharge today!"
+                "JetPlug represents the future of electric mobility, a future without constraints or compromises. Join us to embrace the freedom of mobile charging at home or at work. Redefine your electric driving experience with JetPlug today!"
               )}
             </p>
           </div>
         </div>
       </div>
-      <div className="bg-primary-500 mt-14 lg:mt-56 p-0">
-        <div className=" h-[40vh] w-full relative flex justify-center items-end py-10">
+      <div className="bg-[#0F172A] mt-14 lg:mt-32 p-0 overflow-hidden relative">
+        <div className="h-[40vh] w-full relative flex justify-center items-end py-10">
           <img
-            src="/assets/LettrageTransit_MobilCharge_sans-ombre-1024x799.png"
-            className="absolute -top-10 lg:-top-96 rounded-lg z-10"
+            src="/assets/jetplug-van.jpg"
+            className="absolute -top-10 lg:-top-64 max-w-xl lg:max-w-3xl rounded-2xl shadow-2xl border-4 border-[#00D285]/40 z-10"
             data-aos="fade-up"
             data-aos-delay="50"
             data-aos-easing="ease-in-out"
-            alt=""
+            alt="JetPlug Charging Van"
           />
         </div>
         <div className="px-4 lg:px-32 flex flex-col justify-center items-center pb-20">
           <h3 className="text-2xl lg:text-5xl font-bold mb-10 text-white">
-            {t("Why Choose MobilCharge?")}
+            {t("Why Choose JetPlug?")}
           </h3>
           <div className="grid grid-flow-row grid-cols-1 lg:grid-cols-4 gap-8">
             {[
@@ -156,7 +156,7 @@ const About: React.FC = () => {
                 icon: <FontAwesomeIcon icon={faGauge} />,
                 title: t("Fast and Reliable"),
                 text: t(
-                  "Count on MobilCharge for quick and mobile charging services, so you can get back on the road with confidence."
+                  "Count on JetPlug for quick and mobile charging services, so you can get back on the road with confidence."
                 ),
               },
               {
@@ -249,7 +249,7 @@ const About: React.FC = () => {
             </h2>
             <p className="font-medium text-center text-sm lg:text-base my-10">
               {t(
-                "At MobilCharge, we are passionate engineers, inventors, skilled builders, and enthusiasts of all things electric and sustainable. From concept to execution, explore the journey of innovation reshaping our approach to mobile vehicle charging in our communities and our commitment to using cutting-edge technology to enhance the electric vehicle charging experience. Join us as we pave the way towards a greener, more convenient future of mobility, one charge at a time."
+                "At JetPlug, we are passionate engineers, inventors, skilled builders, and enthusiasts of all things electric and sustainable. From concept to execution, explore the journey of innovation reshaping our approach to mobile vehicle charging in our communities and our commitment to using cutting-edge technology to enhance the electric vehicle charging experience. Join us as we pave the way towards a greener, more convenient future of mobility, one charge at a time."
               )}
             </p>
             <Link
@@ -261,11 +261,11 @@ const About: React.FC = () => {
           </div>
           <div className="order-4 lg:order-3 bg-gray-100 px-8 py-12 lg:p-20 flex flex-col items-center justify-center">
             <h2 className="text-2xl lg:text-5xl text-center font-bold">
-              {t("Revolutionize EV charging with MobilCharge!")}
+              {t("Revolutionize EV charging with JetPlug!")}
             </h2>
             <p className="font-medium text-center text-sm lg:text-base my-10">
               {t(
-                "MobilCharge is breaking norms with its distinctly adaptable and affordable mobile charging solution for electric vehicles. No longer confined to stationary charging stations, MobilCharge now powers your electric vehicles directly at your home, office, or wherever you are! Offering an affordable, efficient, and eco-friendly solution for your electric vehicle charging needs, our team of friendly technicians operates locally, bringing convenient charging right to your doorstep, workplace, or wherever your adventures take you."
+                "JetPlug is breaking norms with its distinctly adaptable and affordable mobile charging solution for electric vehicles. No longer confined to stationary charging stations, JetPlug now powers your electric vehicles directly at your home, office, or wherever you are! Offering an affordable, efficient, and eco-friendly solution for your electric vehicle charging needs, our team of friendly technicians operates locally, bringing convenient charging right to your doorstep, workplace, or wherever your adventures take you."
               )}
             </p>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">

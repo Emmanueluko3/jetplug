@@ -5,6 +5,7 @@
     "rootDir": "../..",
     "ignoreDeprecations": "6.0",
     "paths": {
+      "@jetplug/types": ["../../packages/types/src"],
       "@mobilcharge/types": ["../../packages/types/src"]
     },
     "outDir": "dist"

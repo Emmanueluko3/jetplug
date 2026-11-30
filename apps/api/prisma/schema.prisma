@@ -274,6 +274,7 @@ model OtpCode {
 
   @@index([phone])
   @@index([phone, used])
+  @@index([phone, createdAt])
 }
 
 model PricingPlan {

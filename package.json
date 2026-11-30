@@ -1,5 +1,5 @@
 {
-  "name": "mobilcharge",
+  "name": "jetplug",
   "version": "0.1.0",
   "private": true,
   "packageManager": "npm@11.3.0",
@@ -8,16 +8,23 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "TURBO_CACHE_DIR=.turbo/cache turbo dev",
+    "start": "node scripts/dev-concurrent.js api web",
+    "dev": "node scripts/dev-concurrent.js api web",
+    "dev:all": "node scripts/dev-concurrent.js api web mobile",
+    "dev:turbo": "TURBO_CACHE_DIR=.turbo/cache turbo dev",
     "build": "TURBO_CACHE_DIR=.turbo/cache turbo build",
     "lint": "TURBO_CACHE_DIR=.turbo/cache turbo lint",
     "test": "TURBO_CACHE_DIR=.turbo/cache turbo test",
-    "db:generate": "npm --workspace @mobilcharge/api run db:generate",
-    "db:migrate": "npm --workspace @mobilcharge/api run db:migrate",
-    "db:seed": "npm --workspace @mobilcharge/api run db:seed",
-    "dev:web": "npm --workspace @mobilcharge/web run dev",
-    "dev:api": "npm --workspace @mobilcharge/api run dev",
-    "dev:mobile": "npm --workspace @mobilcharge/mobile run dev"
+    "db:generate": "npm --workspace @jetplug/api run db:generate",
+    "db:migrate": "npm --workspace @jetplug/api run db:migrate",
+    "db:seed": "npm --workspace @jetplug/api run db:seed",
+    "dev:web": "npm --workspace @jetplug/web run dev",
+    "dev:api": "npm --workspace @jetplug/api run dev",
+    "dev:mobile": "npm --workspace @jetplug/mobile run dev",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f"
   },
   "dependencies": {
     "react": "18.2.0",

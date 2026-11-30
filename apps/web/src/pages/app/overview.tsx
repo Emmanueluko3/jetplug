@@ -60,10 +60,10 @@ const Overview: React.FC = () => {
 
       <div className="grid grid-flow-row grid-cols-1 gap-6 lg:grid-cols-12 mb-16 w-full">
         <div className="lg:col-span-7">
-          <div className="w-full lg:w-52 lg:h-52 bg-gray-900 text-white rounded-2xl p-4 flex flex-col justify-between mb-8 lg:mb-16">
-            <h3 className="text-base font-semibold">{t("Pending Requests")}</h3>
+          <div className="w-full lg:w-60 lg:h-60 bg-[#0F172A] text-white rounded-2xl p-6 flex flex-col justify-between mb-8 lg:mb-16 shadow-xl border border-slate-800">
+            <h3 className="text-base font-semibold text-slate-300">{t("Pending Requests")}</h3>
 
-            <h2 className="text-3xl font-bold my-3">
+            <h2 className="text-4xl font-extrabold my-2 text-white">
               {pendingRequest?.length || 0}
             </h2>
             <div className="flex items-center justify-between">
@@ -71,14 +71,18 @@ const Overview: React.FC = () => {
                 size="lg"
                 determinate
                 value={Number(value2) as number}
+                sx={{
+                  "--CircularProgress-progressColor": "#00D285",
+                  "--CircularProgress-trackColor": "#1E293B",
+                }}
               >
-                <p className="text-white text-sm">{value2}%</p>
+                <p className="text-white text-sm font-bold">{value2}%</p>
               </CircularProgress>
               <div className="flex-col flex items-center">
-                <span className="mb-2 font-bold text-lg">
+                <span className="mb-1 font-bold text-xl text-[#00D285]">
                   {completedRequest?.length || 0}
                 </span>
-                <p className="text-[#8E92BC] text-base">{t("Completed")}</p>
+                <p className="text-slate-400 text-sm font-medium">{t("Completed")}</p>
               </div>
             </div>
           </div>

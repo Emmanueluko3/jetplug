@@ -5,9 +5,13 @@ import { store } from "../store/store";
 import { logout } from "../store/features/auth/authSlice";
 
 export const isTokenExpired = (token: string) => {
-  const decoded: any = jwtDecode(token);
-  const currentTime = Date.now() / 1000;
-  return decoded.exp < currentTime;
+  try {
+    const decoded: any = jwtDecode(token);
+    const currentTime = Date.now() / 1000;
+    return !decoded.exp || decoded.exp < currentTime;
+  } catch {
+    return true;
+  }
 };
 
 const REFRESH_TOKEN_MUTATION = gql`
@@ -21,6 +25,11 @@ const REFRESH_TOKEN_MUTATION = gql`
 
 export const refreshToken = async () => {
   const refresh = localStorage.getItem("refreshToken");
+  if (!refresh || refresh === "undefined") {
+    store.dispatch(logout());
+    return;
+  }
+
   try {
     const { data } = await apolloClient.mutate<any>({
       mutation: REFRESH_TOKEN_MUTATION,

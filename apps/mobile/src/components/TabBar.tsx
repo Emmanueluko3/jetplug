@@ -1,5 +1,5 @@
 import { FontAwesome5 } from "@expo/vector-icons";
-import { colors } from "@mobilcharge/ui";
+import { colors } from "@jetplug/ui";
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -42,9 +42,9 @@ export function TabBar({ activeTab, onChange }: TabBarProps) {
 const styles = StyleSheet.create({
   bar: {
     flexDirection: "row",
-    borderTopColor: "#EBEEF3",
+    borderTopColor: colors.borderDark,
     borderTopWidth: 1,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.backgroundDark, // Deep Charcoal (#0F172A)
     paddingVertical: 10
   },
   item: {
@@ -58,6 +58,6 @@ const styles = StyleSheet.create({
     fontWeight: "600"
   },
   active: {
-    color: colors.primary
+    color: colors.primary // Electric Teal (#00D285)
   }
 });

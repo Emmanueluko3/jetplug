@@ -5,6 +5,7 @@ import { CreateBookingDto } from "./dto/create-booking.dto";
 import { UpdateBookingStatusDto } from "./dto/update-booking-status.dto";
 import { saveBase64Image } from "../common/utils/base64-upload.util";
 import { RealtimeGateway } from "../realtime/realtime.gateway";
+import { PubSubService } from "../pubsub/pubsub.service";
 
 @Injectable()
 export class BookingsService {
@@ -12,6 +13,7 @@ export class BookingsService {
     private readonly prisma: PrismaService,
     private readonly pricingService: PricingService,
     private readonly realtimeGateway: RealtimeGateway,
+    private readonly pubSub: PubSubService,
   ) {}
 
   async create(customerId: string, dto: CreateBookingDto) {
@@ -105,6 +107,7 @@ export class BookingsService {
     });
 
     this.realtimeGateway.emitBookingStatusUpdate(booking.id, booking.status);
+    await this.pubSub.publishBookingStatusChanged(booking);
 
     return booking;
   }

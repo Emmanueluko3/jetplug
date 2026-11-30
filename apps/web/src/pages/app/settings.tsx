@@ -49,7 +49,7 @@ const Settings: React.FC = () => {
       text: t("Are you sure you want to save changes?"),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#428bca",
+      confirmButtonColor: "#00D285",
       cancelButtonColor: "#54577A",
       confirmButtonText: t("Confirm"),
       cancelButtonText: t("Cancel"),

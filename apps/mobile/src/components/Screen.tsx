@@ -1,4 +1,4 @@
-import { colors } from "@mobilcharge/ui";
+import { colors } from "@jetplug/ui";
 import React from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,7 +15,7 @@ export function Screen({ children }: { children: React.ReactNode }) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.backgroundDark, // Deep Charcoal (#0F172A)
     flex: 1
   },
   content: {

@@ -13,11 +13,11 @@ export class User {
   @Field()
   email!: string;
 
-  @Field()
-  firstName!: string;
+  @Field({ nullable: true })
+  firstName?: string;
 
-  @Field()
-  lastName!: string;
+  @Field({ nullable: true })
+  lastName?: string;
 
   @Field({ nullable: true })
   phoneNumber?: string;

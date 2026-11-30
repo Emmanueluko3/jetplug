@@ -11,4 +11,10 @@ export class AuthResponse {
 
   @Field()
   refresh!: string;
+
+  @Field()
+  accessToken!: string;
+
+  @Field()
+  refreshToken!: string;
 }

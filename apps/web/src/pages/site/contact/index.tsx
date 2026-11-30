@@ -63,8 +63,8 @@ const Contact: React.FC = () => {
             {
               icon: faEnvelope,
               text: t("Email"),
-              link: "mailto:Info@mobilcharge.ca",
-              subtext: "Info@mobilcharge.ca",
+              link: "mailto:info@jetplug.ca",
+              subtext: "info@jetplug.ca",
             },
           ].map((item, index) => (
             <Link

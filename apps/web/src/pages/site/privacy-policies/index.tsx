@@ -13,7 +13,7 @@ const PrivacyPolicies: React.FC = () => {
 
       <p className="mb-10 font-medium">
         {t(
-          "MobilCharge is committed to protecting your privacy. This Privacy and Data Policy outlines how we collect, use, and protect your personal information when you use our services or visit our website, www.mobilecharge.ca."
+          "JetPlug is committed to protecting your privacy. This Privacy and Data Policy outlines how we collect, use, and protect your personal information when you use our services or visit our website, www.jetplug.ca."
         )}
       </p>
 
@@ -98,9 +98,9 @@ const PrivacyPolicies: React.FC = () => {
           </div>
         ))}
         <p className="text-base">
-          MobilCharge{" "}
-          <Link to="mailto:info@mobilcharge.ca" className="text-primary-500">
-            info@mobilcharge.ca
+          JetPlug{" "}
+          <Link to="mailto:info@jetplug.ca" className="text-primary-500">
+            info@jetplug.ca
           </Link>{" "}
           Montreal, Quebec, Canada
         </p>

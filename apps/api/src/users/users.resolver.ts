@@ -3,7 +3,7 @@ import { BadRequestException, UseGuards } from "@nestjs/common";
 import * as bcrypt from "bcryptjs";
 import { GqlAuthGuard } from "../auth/gql-auth.guard";
 import { CurrentUser } from "../auth/current-user.decorator";
-import { AuthUser } from "@mobilcharge/types";
+import { AuthUser } from "@jetplug/types";
 import { UsersService } from "./users.service";
 import { User } from "./user.entity";
 import { UserRole } from "@prisma/client";

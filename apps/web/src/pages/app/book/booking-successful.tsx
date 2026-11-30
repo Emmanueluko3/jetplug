@@ -23,13 +23,16 @@ const BookingSuccessful: React.FC = () => {
       isLoading={isLoading}
       errorText={error && "Booking not found"}
     >
-      <div className="grid grid-flow-row grid-cols-1 gap-6  lg:grid-cols-12 p-4 lg:p-6 bg-white rounded-lg">
+      <div className="grid grid-flow-row grid-cols-1 gap-6 lg:grid-cols-12 p-6 lg:p-10 bg-white rounded-2xl shadow-xl border border-slate-100">
         <div className="lg:col-span-6 h-fit order-1">
-          <h2 className="text-3xl font-semibold">
-            {t("Thank you for your purchase with MobilCharge")}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#00D285]/15 text-primary-500 text-xs font-bold uppercase mb-4">
+            ✓ Booking Confirmed
+          </div>
+          <h2 className="text-3xl font-bold tracking-tight text-[#0F172A]">
+            {t("Thank you for your purchase with JetPlug")}
           </h2>
-          <p className="text-sm mt-3 mb-8 text-gray-500">
-            <FontAwesomeIcon icon={faTruck} className="mr-3" />
+          <p className="text-sm mt-3 mb-8 text-slate-500 font-medium">
+            <FontAwesomeIcon icon={faTruck} className="mr-3 text-primary-500" />
             {t("Truck")} #1
           </p>
         </div>

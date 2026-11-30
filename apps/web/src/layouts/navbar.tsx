@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Logo from "../assets/images/logo.png";
+import JetPlugLogo from "../components/common/logo";
 import ScrollToTop from "../utils/scrollToTop";
 import { useTranslation } from "react-i18next";
 import { useAppSelector } from "../store/hooks";
@@ -89,26 +90,32 @@ const Navbar: React.FC = () => {
               </div>
             </div>
           </div>
-          <Link to="/" className="order-first lg:order-2">
-            <img src={Logo} alt="Logo" className="h-10 lg:h-16" />
+          <Link to="/" className="order-first lg:order-2 flex items-center">
+            <JetPlugLogo className="h-10 lg:h-12 w-auto" />
           </Link>
 
           {/* Auth Buttons */}
-          <div className="flex items-center gap-6 max-md:hidden ms-32 lg:order-last">
+          <div className="flex items-center gap-4 max-md:hidden ms-32 lg:order-last">
             {user || isAuthenticated ? (
               <>
                 <Link
                   to={`/${role() === "admin" ? "admin" : "dashboard"}`}
-                  className="rounded-md text-base text-white whitespace-nowrap bg-primary-500 transition-all flex items-center justify-center py-1.5 px-4 font-semibold border border-primary-500 hover:bg-primary-700"
+                  className="rounded-xl text-sm font-bold text-[#0F172A] whitespace-nowrap bg-primary-500 transition-all flex items-center justify-center py-2 px-5 shadow-sm shadow-[#00D285]/20 hover:bg-[#00BD77] hover:shadow-md"
                 >
-                  {t("Go to Dashboard")}
+                  {t("Dashboard")}
+                </Link>
+                <Link
+                  to="/booking"
+                  className="rounded-xl text-sm font-bold text-[#0F172A] whitespace-nowrap bg-primary-500 transition-all flex items-center justify-center py-2 px-5 shadow-sm shadow-[#00D285]/20 hover:bg-[#00BD77] hover:shadow-md"
+                >
+                  {t("Request Charge")}
                 </Link>
                 <Link
                   to={`/${role() === "admin" ? "admin" : "dashboard"}/settings`}
                 >
                   <img
                     src={user?.profile_image}
-                    className="h-12 w-12 rounded-full object-cover"
+                    className="h-10 w-10 rounded-full object-cover border-2 border-primary-500"
                     alt=""
                   />
                 </Link>
@@ -117,15 +124,21 @@ const Navbar: React.FC = () => {
               <>
                 <Link
                   to="/login"
-                  className="font-semibold rounded-md py-1.5 px-4 text-base text-primary-500 hover:text-white border border-primary-500 hover:bg-primary-500 transition-all"
+                  className="font-bold rounded-xl py-2 px-5 text-sm text-[#0F172A] hover:text-primary-500 border border-slate-200 hover:border-primary-500 transition-all"
                 >
                   {t("Log in")}
                 </Link>
                 <Link
                   to="/signup"
-                  className="rounded-md text-base text-white whitespace-nowrap bg-primary-500 transition-all flex items-center justify-center py-1.5 px-4 font-semibold border border-primary-500 hover:bg-primary-700"
+                  className="rounded-xl text-sm font-bold text-[#0F172A] whitespace-nowrap bg-primary-500 transition-all flex items-center justify-center py-2 px-5 shadow-sm shadow-[#00D285]/20 hover:bg-[#00BD77] hover:shadow-md"
                 >
                   {t("Sign up")}
+                </Link>
+                <Link
+                  to="/booking"
+                  className="rounded-xl text-sm font-bold text-white whitespace-nowrap bg-[#0F172A] transition-all flex items-center justify-center py-2 px-5 hover:bg-slate-800"
+                >
+                  {t("Request Charge")}
                 </Link>
               </>
             )}
@@ -191,11 +204,11 @@ const Navbar: React.FC = () => {
             <Link
               key={index}
               to={item.href}
-              className={`transition-all cursor-pointer text-grey-900 text-base font-bold px-2 ${
+              className={`transition-all cursor-pointer text-grey-900 text-base font-bold px-3 py-1 ${
                 location.pathname === item.href ||
                 location.hash.replace("#pricing", "/services#pricing") ===
                   item.href
-                  ? "border-black border-2"
+                  ? "text-primary-500 border-b-2 border-primary-500"
                   : "hover:text-primary-500"
               }`}
             >

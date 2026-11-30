@@ -5,7 +5,7 @@ export class HealthController {
   @Get()
   status() {
     return {
-      service: "mobilcharge-api",
+      service: "jetplug-api",
       status: "ok",
       timestamp: new Date().toISOString()
     };

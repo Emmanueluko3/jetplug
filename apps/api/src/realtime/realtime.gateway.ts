@@ -5,7 +5,7 @@ import {
   MessageBody,
 } from "@nestjs/websockets";
 import { Server } from "socket.io";
-import { DriverLocation } from "@mobilcharge/types";
+import { DriverLocation } from "@jetplug/types";
 
 @WebSocketGateway({ cors: { origin: "*" } })
 export class RealtimeGateway {

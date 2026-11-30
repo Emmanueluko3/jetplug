@@ -1,6 +1,6 @@
 {
-  "short_name": "MobilCharge",
-  "name": "Mobilcharge Platform",
+  "short_name": "JetPlug",
+  "name": "JetPlug Platform",
   "icons": [
     {
       "src": "bolt.ico",
@@ -20,6 +20,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#428bca",
-  "background_color": "#ffffff"
+  "theme_color": "#00D285",
+  "background_color": "#F8FAFC"
 }

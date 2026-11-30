@@ -1,10 +1,16 @@
 import { Injectable, OnModuleDestroy } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { Booking } from "@prisma/client";
 import { RedisPubSub } from "graphql-redis-subscriptions";
 import Redis from "ioredis";
 
 export const REDIS_PUBSUB = Symbol("REDIS_PUBSUB");
 export const REDIS_CLIENT = Symbol("REDIS_CLIENT");
+const BOOKING_STATUS_CHANGED = "booking:status-changed";
+
+export interface BookingStatusChangedPayload {
+  bookingStatusChanged: Booking;
+}
 
 @Injectable()
 export class RedisService implements OnModuleDestroy {
@@ -39,7 +45,24 @@ export class PubSubService implements OnModuleDestroy {
     });
   }
 
+  publishBookingStatusChanged(booking: Booking) {
+    return this.pubSub.publish<BookingStatusChangedPayload>(
+      this.bookingStatusChangedChannel(booking.id),
+      { bookingStatusChanged: booking },
+    );
+  }
+
+  bookingStatusChangedIterator(bookingId: string) {
+    return this.pubSub.asyncIterator<BookingStatusChangedPayload>(
+      this.bookingStatusChangedChannel(bookingId),
+    );
+  }
+
   async onModuleDestroy() {
     await Promise.all([this.publisher.quit(), this.subscriber.quit()]);
+  }
+
+  private bookingStatusChangedChannel(bookingId: string): string {
+    return `${BOOKING_STATUS_CHANGED}:${bookingId}`;
   }
 }

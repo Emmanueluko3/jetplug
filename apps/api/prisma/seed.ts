@@ -1,17 +1,25 @@
 import { PrismaClient, UserRole } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 import * as bcrypt from "bcryptjs";
+import * as dotenv from "dotenv";
 
-const prisma = new PrismaClient();
+dotenv.config();
+
+const connectionString =
+  process.env.DATABASE_URL ||
+  "postgresql://jetplug:jetplug@localhost:5433/jetplug?schema=public";
+const adapter = new PrismaPg({ connectionString });
+const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  const passwordHash = await bcrypt.hash("MobilCharge123!", 12);
+  const passwordHash = await bcrypt.hash("JetPlug123!", 12);
 
   await prisma.user.upsert({
-    where: { email: "admin@mobilcharge.ca" },
+    where: { email: "admin@jetplug.ca" },
     update: {},
     create: {
-      email: "admin@mobilcharge.ca",
-      firstName: "MobilCharge",
+      email: "admin@jetplug.ca",
+      firstName: "JetPlug",
       lastName: "Admin",
       passwordHash,
       role: UserRole.ADMIN
@@ -19,10 +27,10 @@ async function main() {
   });
 
   const driver = await prisma.user.upsert({
-    where: { email: "driver@mobilcharge.ca" },
+    where: { email: "driver@jetplug.ca" },
     update: {},
     create: {
-      email: "driver@mobilcharge.ca",
+      email: "driver@jetplug.ca",
       firstName: "Mobile",
       lastName: "Driver",
       passwordHash,
@@ -35,8 +43,8 @@ async function main() {
     update: {},
     create: {
       userId: driver.id,
-      truckName: "MobilCharge Truck 1",
-      plateNumber: "MC-001"
+      truckName: "JetPlug Truck 1",
+      plateNumber: "JP-001"
     }
   });
 

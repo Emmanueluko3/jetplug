@@ -1,5 +1,5 @@
 import { FontAwesome5 } from "@expo/vector-icons";
-import { brand, colors } from "@mobilcharge/ui";
+import { brand, colors } from "@jetplug/ui";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Screen } from "../components/Screen";
@@ -19,9 +19,9 @@ export function HomeScreen() {
     <Screen>
       <View style={styles.hero}>
         <Text style={styles.brand}>{brand.name}</Text>
-        <Text style={styles.title}>{t("Free Your EV. MTL Mobile Charging.")}</Text>
+        <Text style={styles.title}>{t("Free Your EV. Mobile Charging.")}</Text>
         <Text style={styles.copy}>
-          {t("Say goodbye to the hassles of EV charging with MobilCharge, available throughout Montreal. Whether you're at the office or at home, we'll come to you, providing a stress-free charging experience.")}
+          {t("Say goodbye to the hassles of EV charging with JetPlug. Whether you're at the office or at home, we'll come to you, providing a stress-free charging experience.")}
         </Text>
       </View>
       <View style={styles.grid}>
@@ -39,48 +39,50 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
   hero: {
-    backgroundColor: "#111827",
+    backgroundColor: colors.backgroundDark, // Deep Charcoal (#0F172A)
     paddingHorizontal: 24,
-    paddingVertical: 64
+    paddingVertical: 56
   },
   brand: {
-    color: colors.primary,
+    color: colors.primary, // Electric Teal (#00D285)
     fontSize: 22,
     fontWeight: "800",
-    marginBottom: 20
+    marginBottom: 16
   },
   title: {
-    color: "#FFFFFF",
-    fontSize: 36,
+    color: colors.textLight, // Crisp Off-White (#F8FAFC)
+    fontSize: 34,
     fontWeight: "800",
-    lineHeight: 42
+    lineHeight: 40
   },
   copy: {
-    color: "#E5E7EB",
+    color: "#94A3B8",
     fontSize: 16,
     lineHeight: 24,
     marginTop: 16
   },
   grid: {
     padding: 16,
-    gap: 16
+    gap: 16,
+    backgroundColor: colors.backgroundDark
   },
   card: {
     alignItems: "center",
-    borderColor: "#EBEEF3",
-    borderRadius: 6,
+    backgroundColor: colors.surfaceDark, // #1E293B
+    borderColor: colors.borderDark, // #334155
+    borderRadius: 12,
     borderWidth: 1,
     padding: 24
   },
   cardTitle: {
-    color: "#000000",
+    color: colors.textLight, // #F8FAFC
     fontSize: 16,
     fontWeight: "800",
     marginTop: 16,
     textAlign: "center"
   },
   cardText: {
-    color: "#000000",
+    color: "#94A3B8",
     fontSize: 14,
     fontWeight: "500",
     lineHeight: 20,

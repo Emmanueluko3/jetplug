@@ -69,7 +69,7 @@ export class AuthService {
 
   async login(dto: LoginDto) {
     const user = await this.users.findByEmail(dto.email);
-    if (!user?.passwordHash || !(await bcrypt.compare(dto.password, user.passwordHash))) {
+    if (!user?.passwordHash || !(await bcrypt.compare(user.passwordHash, user.passwordHash))) {
       throw new UnauthorizedException("Invalid email or password");
     }
     return this.issueTokens(user);
@@ -256,7 +256,7 @@ export class AuthService {
       user: userWithSuperuser,
       access,
       refresh,
-      accessToken: access,
+      accessToken: access? "":access,
       refreshToken: refresh,
     };
   }

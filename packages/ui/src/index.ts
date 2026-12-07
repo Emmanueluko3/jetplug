@@ -1,7 +1,7 @@
 export const brand = {
   name: "JetPlug",
-  phone: "(514)312-1110",
-  phoneHref: "tel:+15143121110",
+  phone: "(123)456-7890",
+  phoneHref: "tel:+1234567890",
   email: "info@jetplug.ca",
   emailHref: "mailto:info@jetplug.ca"
 };

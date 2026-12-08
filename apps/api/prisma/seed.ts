@@ -14,7 +14,7 @@ const prisma = new PrismaClient({ adapter });
 async function main() {
   const passwordHash = await bcrypt.hash("JetPlug123!", 12);
 
-  await prisma.user.upsert({
+  const admin = await prisma.user.upsert({
     where: { email: "admin@jetplug.ca" },
     update: {},
     create: {
@@ -22,7 +22,25 @@ async function main() {
       firstName: "JetPlug",
       lastName: "Admin",
       passwordHash,
-      role: UserRole.ADMIN
+      role: UserRole.ADMIN,
+      isVerified: true
+    }
+  });
+
+  await prisma.client.upsert({
+    where: {
+      userId_clientKey: {
+        userId: admin.id,
+        clientKey: "web"
+      }
+    },
+    update: {},
+    create: {
+      userId: admin.id,
+      clientKey: "web",
+      clientEmail: "Admin@jetplug.ca",
+      name: "Legacy Admin Web Client",
+      isActive: true
     }
   });
 
@@ -34,7 +52,8 @@ async function main() {
       firstName: "Mobile",
       lastName: "Driver",
       passwordHash,
-      role: UserRole.DRIVER
+      role: UserRole.DRIVER,
+      isVerified: true
     }
   });
 
@@ -45,6 +64,53 @@ async function main() {
       userId: driver.id,
       truckName: "JetPlug Truck 1",
       plateNumber: "JP-001"
+    }
+  });
+
+  await prisma.client.upsert({
+    where: {
+      userId_clientKey: {
+        userId: driver.id,
+        clientKey: "web"
+      }
+    },
+    update: {},
+    create: {
+      userId: driver.id,
+      clientKey: "web",
+      clientEmail: null,
+      name: "Legacy Driver Web Client",
+      isActive: false
+    }
+  });
+
+  const customer = await prisma.user.upsert({
+    where: { email: "customer@jetplug.ca" },
+    update: {},
+    create: {
+      email: "customer@jetplug.ca",
+      firstName: "Existing",
+      lastName: "Customer",
+      passwordHash,
+      role: UserRole.CUSTOMER,
+      isVerified: true
+    }
+  });
+
+  await prisma.client.upsert({
+    where: {
+      userId_clientKey: {
+        userId: customer.id,
+        clientKey: "web"
+      }
+    },
+    update: {},
+    create: {
+      userId: customer.id,
+      clientKey: "web",
+      clientEmail: null,
+      name: "Legacy Backfilled Web Client",
+      isActive: true
     }
   });
 

@@ -16,13 +16,20 @@ import { UsersService } from "../users/users.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { LoginDto } from "./dto/login.dto";
 import { RegisterDto } from "./dto/register.dto";
-import { randomInt } from "crypto";
+import { randomInt, randomUUID } from "crypto";
 import { saveBase64Image } from "../common/utils/base64-upload.util";
 import { SmsService } from "./sms.service";
+
+export interface ClientLoginContext {
+  clientKey?: string;
+  userAgent?: string;
+  ipAddress?: string;
+}
 
 const OTP_EXPIRY_MINUTES = 10;
 const OTP_RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 const OTP_RATE_LIMIT_MAX = 3;
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class AuthService {
@@ -38,23 +45,25 @@ export class AuthService {
 
   // ─── GraphQL Mutations ────────────────────────────────────────────────────
 
-  async register(dto: RegisterDto) {
-    const existing = await this.users.findByEmail(dto.email);
+  async register(dto: RegisterDto, clientContext?: ClientLoginContext) {
+    const normalizedEmail = dto.email.trim().toLowerCase();
+    const existing = await this.users.findByEmail(normalizedEmail);
     if (existing) {
       throw new ConflictException("Email already exists");
     }
     const passwordHash = await bcrypt.hash(dto.password, 12);
-    
+
     let profileImage = null;
     if (dto.profileImageBase64) {
       profileImage = saveBase64Image(dto.profileImageBase64, "uploads/profiles");
     }
 
     const { profileImageBase64, password, ...restDto } = dto;
-    const user = await this.users.create({ 
-      ...restDto, 
-      passwordHash, 
-      role: "USER" 
+    const user = await this.users.create({
+      ...restDto,
+      email: normalizedEmail,
+      passwordHash,
+      role: "USER",
     });
 
     if (profileImage) {
@@ -64,15 +73,109 @@ export class AuthService {
       });
     }
 
-    return this.issueTokens(user);
+    const clientKey = clientContext?.clientKey ?? "web";
+    const client = await this.prisma.client.create({
+      data: {
+        userId: user.id,
+        clientKey,
+        clientEmail: normalizedEmail,
+        name: `${clientKey} client`,
+        lastLoginAt: new Date(),
+      },
+    });
+
+    const tokens = this.issueTokens(user, { clientId: client.id });
+    const refreshTokenHash = await bcrypt.hash(tokens.refresh, 10);
+
+    const session = await this.prisma.authSession.create({
+      data: {
+        userId: user.id,
+        clientId: client.id,
+        sessionToken: randomUUID(),
+        refreshTokenHash,
+        userAgent: clientContext?.userAgent,
+        ipAddress: clientContext?.ipAddress,
+        expiresAt: new Date(Date.now() + SESSION_TTL_MS),
+      },
+    });
+
+    return {
+      ...tokens,
+      clientId: client.id,
+      sessionId: session.id,
+    };
   }
 
-  async login(dto: LoginDto) {
+  async login(dto: LoginDto, clientContext?: ClientLoginContext) {
     const user = await this.users.findByEmail(dto.email);
     if (!user?.passwordHash || !(await bcrypt.compare(dto.password, user.passwordHash))) {
       throw new UnauthorizedException("Invalid email or password");
     }
-    return this.issueTokens(user);
+
+    const clientKey = clientContext?.clientKey ?? dto.clientKey ?? "web";
+    let client = await this.users.findClientRecord(user.id, dto.email, clientKey);
+
+    if (!client) {
+      client = await this.prisma.client.create({
+        data: {
+          userId: user.id,
+          clientKey,
+          clientEmail: dto.email,
+          name: `${clientKey} client`,
+        },
+      });
+    }
+
+    const existingSession = await this.prisma.authSession.findFirst({
+      where: {
+        userId: user.id,
+        clientId: client.id,
+        revokedAt: null,
+      },
+    });
+
+    const tokens = this.issueTokens(user, { clientId: client.id });
+    const refreshTokenHash = await bcrypt.hash(tokens.refresh, 10);
+    const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+
+    let sessionId: string;
+    if (existingSession) {
+      const updated = await this.prisma.authSession.update({
+        where: { id: existingSession.id },
+        data: {
+          sessionToken: randomUUID(),
+          refreshTokenHash,
+          userAgent: clientContext?.userAgent,
+          ipAddress: clientContext?.ipAddress,
+          expiresAt,
+        },
+      });
+      sessionId = updated.id;
+    } else {
+      const created = await this.prisma.authSession.create({
+        data: {
+          userId: user.id,
+          clientId: client.id,
+          sessionToken: randomUUID(),
+          refreshTokenHash,
+          userAgent: clientContext?.userAgent,
+          ipAddress: clientContext?.ipAddress,
+          expiresAt,
+        },
+      });
+      sessionId = created.id;
+    }
+
+    await this.prisma.client.update({
+      where: { id: client.id },
+      data: { lastLoginAt: new Date() },
+    });
+
+    return {
+      ...tokens,
+      clientId: client.id,
+      sessionId,
+    };
   }
 
   async sendOtp(phone: string) {
@@ -144,7 +247,7 @@ export class AuthService {
 
   async refreshToken(token: string) {
     try {
-      const payload = await this.jwt.verifyAsync<{ sub: string }>(token, {
+      const payload = await this.jwt.verifyAsync<{ sub: string; clientId?: string }>(token, {
         secret: this.config.getOrThrow<string>("auth.jwtRefreshSecret"),
       });
       const user = await this.users.findById(payload.sub);
@@ -153,7 +256,38 @@ export class AuthService {
         throw new UnauthorizedException("Invalid refresh token");
       }
 
-      return this.issueTokens(user);
+      const activeSession = payload.clientId
+        ? await this.prisma.authSession.findFirst({
+            where: {
+              userId: user.id,
+              clientId: payload.clientId,
+              revokedAt: null,
+            },
+          })
+        : null;
+
+      const tokens = this.issueTokens(user, { clientId: payload.clientId });
+
+      if (activeSession) {
+        const matches = await bcrypt.compare(token, activeSession.refreshTokenHash);
+        if (!matches) {
+          throw new UnauthorizedException("Invalid refresh token");
+        }
+        const nextHash = await bcrypt.hash(tokens.refresh, 10);
+        await this.prisma.authSession.update({
+          where: { id: activeSession.id },
+          data: {
+            refreshTokenHash: nextHash,
+            expiresAt: new Date(Date.now() + SESSION_TTL_MS),
+          },
+        });
+      }
+
+      return {
+        ...tokens,
+        clientId: payload.clientId,
+        sessionId: activeSession?.id,
+      };
     } catch {
       throw new UnauthorizedException("Invalid refresh token");
     }
@@ -236,8 +370,17 @@ export class AuthService {
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
 
-  private issueTokens(user: { id: string; email?: string | null; phone?: string | null; role: string; [key: string]: any }) {
-    const payload = { sub: user.id, email: user.email, phone: user.phone, role: user.role };
+  private issueTokens(
+    user: { id: string; email?: string | null; phone?: string | null; role: string; [key: string]: unknown },
+    sessionMeta?: { clientId?: string; sessionId?: string },
+  ) {
+    const payload = {
+      sub: user.id,
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
+      clientId: sessionMeta?.clientId,
+    };
     const access = this.jwt.sign(payload, {
       secret: this.config.getOrThrow<string>("auth.jwtSecret"),
       expiresIn: this.config.getOrThrow<string>("auth.accessTokenTtl") as SignOptions["expiresIn"],
@@ -258,6 +401,8 @@ export class AuthService {
       refresh,
       accessToken: access,
       refreshToken: refresh,
+      clientId: sessionMeta?.clientId,
+      sessionId: sessionMeta?.sessionId,
     };
   }
 

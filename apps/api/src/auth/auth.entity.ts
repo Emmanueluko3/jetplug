@@ -17,4 +17,10 @@ export class AuthResponse {
 
   @Field()
   refreshToken!: string;
+
+  @Field({ nullable: true })
+  clientId?: string;
+
+  @Field({ nullable: true })
+  sessionId?: string;
 }

@@ -11,6 +11,17 @@ export class UsersService {
     return this.prisma.user.findUnique({ where: { email } });
   }
 
+  findClientRecord(userId: string, clientEmail: string, clientKey: string) {
+    return this.prisma.client.findFirst({
+      where: {
+        userId,
+        clientKey,
+        clientEmail,
+        isActive: true,
+      },
+    });
+  }
+
   findByPhone(phone: string) {
     return this.prisma.user.findUnique({ where: { phone } });
   }

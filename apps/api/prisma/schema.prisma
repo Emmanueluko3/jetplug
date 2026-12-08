@@ -76,9 +76,50 @@ model User {
   ratingsGiven       Rating[]       @relation("RaterRatings")
   ratingsReceived    Rating[]       @relation("RateeRatings")
   otps               Otp[]
+  clients            Client[]
+  authSessions       AuthSession[]
 
   @@index([role])
   @@index([phone])
+}
+
+model Client {
+  id           String        @id @default(cuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientKey    String        @default("web")
+  clientEmail  String?
+  name         String?
+  isActive     Boolean       @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  authSessions AuthSession[]
+
+  @@unique([userId, clientKey])
+  @@unique([clientEmail, clientKey])
+  @@index([userId])
+}
+
+model AuthSession {
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientId         String
+  client           Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  sessionToken     String    @unique
+  refreshTokenHash String
+  userAgent        String?
+  ipAddress        String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([userId, clientId])
+  @@index([userId, revokedAt])
+  @@index([clientId])
 }
 
 model Operator {

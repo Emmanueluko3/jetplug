@@ -1,6 +1,6 @@
-import { Args, Mutation, Query, Resolver } from "@nestjs/graphql";
+import { Args, Context, Mutation, Query, Resolver } from "@nestjs/graphql";
 import { UseGuards } from "@nestjs/common";
-import { AuthService } from "./auth.service";
+import { AuthService, ClientLoginContext } from "./auth.service";
 import { UsersService } from "../users/users.service";
 import { LoginDto } from "./dto/login.dto";
 import { RegisterDto } from "./dto/register.dto";
@@ -11,6 +11,13 @@ import { GqlAuthGuard } from "./gql-auth.guard";
 import { CurrentUser } from "./current-user.decorator";
 import { AuthUser } from "@jetplug/types";
 
+interface GqlRequestContext {
+  req?: {
+    headers?: Record<string, string | string[] | undefined>;
+    ip?: string;
+  };
+}
+
 @Resolver()
 export class AuthResolver {
   constructor(
@@ -19,13 +26,13 @@ export class AuthResolver {
   ) {}
 
   @Mutation(() => AuthResponse)
-  register(@Args("input") dto: RegisterDto) {
-    return this.auth.register(dto);
+  register(@Args("input") dto: RegisterDto, @Context() ctx?: GqlRequestContext) {
+    return this.auth.register(dto, this.extractClientContext(ctx));
   }
 
   @Mutation(() => AuthResponse)
-  login(@Args("input") dto: LoginDto) {
-    return this.auth.login(dto);
+  login(@Args("input") dto: LoginDto, @Context() ctx?: GqlRequestContext) {
+    return this.auth.login(dto, this.extractClientContext(ctx, dto.clientKey));
   }
 
   @Mutation(() => Boolean)
@@ -70,5 +77,19 @@ export class AuthResolver {
     // Fetch the full database record so all fields — including role — are populated.
     // This prevents the `is_superuser` resolver from receiving a bare JWT payload object.
     return this.users.findById(payload.id);
+  }
+
+  private extractClientContext(ctx?: GqlRequestContext, explicitClientKey?: string): ClientLoginContext {
+    const headers = ctx?.req?.headers ?? {};
+    const rawClientKey = headers["x-client-key"];
+    const headerClientKey = Array.isArray(rawClientKey) ? rawClientKey[0] : rawClientKey;
+    const rawUserAgent = headers["user-agent"];
+    const userAgent = Array.isArray(rawUserAgent) ? rawUserAgent[0] : rawUserAgent;
+
+    return {
+      clientKey: explicitClientKey ?? headerClientKey ?? "web",
+      userAgent,
+      ipAddress: ctx?.req?.ip,
+    };
   }
 }

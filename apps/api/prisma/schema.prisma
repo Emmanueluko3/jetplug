@@ -48,18 +48,18 @@ enum PaymentStatus {
 }
 
 model User {
-  id               String    @id @default(cuid())
-  phone            String?   @unique
-  email            String?   @unique
+  id               String   @id @default(cuid())
+  phone            String?  @unique
+  email            String?  @unique
   name             String?
   avatar           String?
-  role             UserRole  @default(CUSTOMER)
-  isVerified       Boolean   @default(false)
-  isActive         Boolean   @default(true)
+  role             UserRole @default(CUSTOMER)
+  isVerified       Boolean  @default(false)
+  isActive         Boolean  @default(true)
   pushToken        String?
-  stripeCustomerId String?   @unique
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  stripeCustomerId String?  @unique
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   passwordHash String?
   firstName    String?
@@ -67,12 +67,12 @@ model User {
   phoneNumber  String?
   profileImage String?
 
-  vehicles           User[]
+  vehicles           Vehicle[]
   bookingsAsCustomer Booking[]      @relation("CustomerBookings")
   driverJobs         Booking[]      @relation("DriverBookings")
   operatorProfile    Operator?
   driverProfile      DriverProfile?
-  payments           User[]
+  payments           Payment[]
   ratingsGiven       Rating[]       @relation("RaterRatings")
   ratingsReceived    Rating[]       @relation("RateeRatings")
   otps               Otp[]
@@ -109,23 +109,23 @@ model Operator {
 }
 
 model DriverProfile {
-  id                 String   @id @default(cuid())
-  userId             String   @unique
-  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                 String    @id @default(cuid())
+  userId             String    @unique
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   truckName          String?
   plateNumber        String?
-  isAvailable        Boolean  @default(true)
+  isAvailable        Boolean   @default(true)
   latitude           Float?
   longitude          Float?
   lastLocationUpdate DateTime?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 }
 
 model Vehicle {
-  id              String        @id @default(cuid())
+  id              String         @id @default(cuid())
   userId          String
-  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   make            String?
   brand           String?
   model           String
@@ -135,9 +135,9 @@ model Vehicle {
   batteryCapacity Float
   licensePlate    String?
   plateNumber     String?
-  isDefault       Boolean       @default(false)
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  isDefault       Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
 
   bookings Booking[]
 

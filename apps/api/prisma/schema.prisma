@@ -67,12 +67,12 @@ model User {
   phoneNumber  String?
   profileImage String?
 
-  vehicles           User[]
+  vehicles           Vehicle[]
   bookingsAsCustomer Booking[]      @relation("CustomerBookings")
   driverJobs         Booking[]      @relation("DriverBookings")
   operatorProfile    Operator?
   driverProfile      DriverProfile?
-  payments           User[]
+  payments           Payment[]
   ratingsGiven       Rating[]       @relation("RaterRatings")
   ratingsReceived    Rating[]       @relation("RateeRatings")
   otps               Otp[]

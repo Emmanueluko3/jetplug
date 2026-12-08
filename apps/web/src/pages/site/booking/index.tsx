@@ -118,8 +118,8 @@ const Reservation: React.FC = () => {
             {
               icon: faPhone,
               text: t("Phone"),
-              link: "tel:+15143121110",
-              subtext: "(514)312-1110",
+              link: "tel:+1234567890",
+              subtext: "(123) 456-7890",
             },
             {
               icon: faEnvelope,

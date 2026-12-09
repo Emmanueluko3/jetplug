@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { useMutation } from "@apollo/client/react";
 import { RESET_PASSWORD_MUTATION } from "../../../api/queries";
 import { useAppSelector } from "../../../store/hooks";
+import { getGraphQLErrorMessage } from "../../../api/graphqlErrors";
 import toast from "react-hot-toast";
 import Swal from "sweetalert2";
 
@@ -35,7 +36,7 @@ const ResetPassword: React.FC = () => {
   };
 
   const user: any = useAppSelector((state) => state.auth.user);
-  const isAuthenticated = localStorage.getItem("accessToken");
+  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
 
   useEffect(() => {
     setResetPasswordData({
@@ -95,16 +96,13 @@ const ResetPassword: React.FC = () => {
             replace: true,
           });
         }
-      } catch (error: any) {
-        if (error.graphQLErrors?.length > 0) {
-          return toast.error(error.graphQLErrors[0].message);
-        }
-        toast.error("Unknown error occurred");
+      } catch (error: unknown) {
+        toast.error(getGraphQLErrorMessage(error));
         console.log("error message", error);
       }
     }
   };
-  if (user && isAuthenticated && isAuthenticated.trim() !== "undefined") {
+  if (user && isLoggedIn) {
     return user?.is_superuser ? (
       <Navigate to="/admin" replace />
     ) : (

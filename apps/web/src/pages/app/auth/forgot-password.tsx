@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { useMutation } from "@apollo/client/react";
 import { REQUEST_PASSWORD_RESET_MUTATION, VERIFY_RESET_CODE_MUTATION } from "../../../api/queries";
 import { useAppSelector } from "../../../store/hooks";
+import { getGraphQLErrorMessage } from "../../../api/graphqlErrors";
 import toast from "react-hot-toast";
 import OTPInput from "../../../components/common/otpInput";
 import Swal from "sweetalert2";
@@ -32,7 +33,7 @@ const ForgotPassowrd: React.FC = () => {
   };
 
   const user: any = useAppSelector((state) => state.auth.user);
-  const isAuthenticated = localStorage.getItem("accessToken");
+  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
 
   useEffect(() => {
     setForgotPasswordData({ email: "" });
@@ -68,11 +69,8 @@ const ForgotPassowrd: React.FC = () => {
           setNextStep(1);
           setCountdown(30);
         }
-      } catch (error: any) {
-        if (error.graphQLErrors?.length > 0) {
-          return toast.error(error.graphQLErrors[0].message);
-        }
-        toast.error("Unknown error occurred");
+      } catch (error: unknown) {
+        toast.error(getGraphQLErrorMessage(error));
         console.log("error message", error);
       }
     }
@@ -96,10 +94,11 @@ const ForgotPassowrd: React.FC = () => {
             replace: true,
           });
         }
-      } catch (error: any) {
-        const errorMessage =
-          error.graphQLErrors?.[0]?.message ||
-          "Something went wrong. Please try again.";
+      } catch (error: unknown) {
+        const errorMessage = getGraphQLErrorMessage(
+          error,
+          "Something went wrong. Please try again.",
+        );
         Swal.fire({
           title: "Error!",
           text: errorMessage,
@@ -132,7 +131,7 @@ const ForgotPassowrd: React.FC = () => {
     };
   }, [countdown]);
 
-  if (user && isAuthenticated && isAuthenticated.trim() !== "undefined") {
+  if (user && isLoggedIn) {
     return user?.is_superuser ? (
       <Navigate to="/admin" replace />
     ) : (

@@ -5,8 +5,10 @@
 type AuthResponse {
   access: String!
   accessToken: String!
+  clientId: String
   refresh: String!
   refreshToken: String!
+  sessionId: String
   user: User!
 }
 
@@ -110,6 +112,7 @@ type DriverProfile {
 }
 
 input LoginDto {
+  clientKey: String
   email: String!
   password: String!
 }
@@ -118,7 +121,8 @@ type Mutation {
   createBooking(input: CreateBookingDto!): Booking!
   createVehicle(input: CreateVehicleDto!): Vehicle!
   login(input: LoginDto!): AuthResponse!
-  refreshToken(token: String!): AuthResponse!
+  logout: Boolean!
+  refreshToken(token: String): AuthResponse!
   register(input: RegisterDto!): AuthResponse!
   removeVehicle(id: ID!): Vehicle!
   requestPasswordReset(input: PasswordResetRequestDto!): String!

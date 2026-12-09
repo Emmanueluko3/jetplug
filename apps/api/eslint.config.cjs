@@ -11,6 +11,18 @@ const nodeGlobals = {
   require: "readonly",
 };
 
+const jestGlobals = {
+  afterAll: "readonly",
+  afterEach: "readonly",
+  beforeAll: "readonly",
+  beforeEach: "readonly",
+  describe: "readonly",
+  expect: "readonly",
+  it: "readonly",
+  jest: "readonly",
+  test: "readonly",
+};
+
 module.exports = [
   {
     ignores: ["dist/**", "build/**", "node_modules/**", "src/schema.gql"],
@@ -40,6 +52,15 @@ module.exports = [
           ignoreRestSiblings: true,
         },
       ],
+    },
+  },
+  {
+    files: ["src/**/*.spec.ts", "src/**/*.test.ts"],
+    languageOptions: {
+      globals: {
+        ...nodeGlobals,
+        ...jestGlobals,
+      },
     },
   },
 ];

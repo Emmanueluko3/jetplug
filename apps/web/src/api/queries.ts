@@ -4,7 +4,8 @@ export const REGISTER_MUTATION = gql`
   mutation Register($input: RegisterDto!) {
     register(input: $input) {
       access
-      refresh
+      clientId
+      sessionId
       user {
         id
         email
@@ -16,6 +17,32 @@ export const REGISTER_MUTATION = gql`
         is_superuser
       }
     }
+  }
+`;
+
+export const REFRESH_TOKEN_MUTATION = gql`
+  mutation RefreshToken($token: String) {
+    refreshToken(token: $token) {
+      access
+      clientId
+      sessionId
+      user {
+        id
+        email
+        firstName
+        lastName
+        role
+        phoneNumber
+        profileImage
+        is_superuser
+      }
+    }
+  }
+`;
+
+export const LOGOUT_MUTATION = gql`
+  mutation Logout {
+    logout
   }
 `;
 
@@ -41,7 +68,8 @@ export const LOGIN_MUTATION = gql`
   mutation Login($input: LoginDto!) {
     login(input: $input) {
       access
-      refresh
+      clientId
+      sessionId
       user {
         id
         email

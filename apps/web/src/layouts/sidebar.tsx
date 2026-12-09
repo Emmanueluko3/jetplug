@@ -18,7 +18,7 @@ import {
   faUsersRectangle,
 } from "@fortawesome/free-solid-svg-icons";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { logout } from "../store/features/auth/authSlice";
+import { logoutSession } from "../store/features/auth/authSlice";
 import Swal from "sweetalert2";
 // import { faRocketchat } from "@fortawesome/free-brands-svg-icons";
 
@@ -102,11 +102,7 @@ const Sidebar: React.FC = () => {
     });
     if (result.isConfirmed) {
       try {
-        // const response: any = await apiService("/api/auth/logout/", "POST", {
-        //   refresh: getRefreshToken(),
-        // });
-        // console.log(response);
-        dispatch(logout());
+        await dispatch(logoutSession());
       } catch (error: any) {
         if (error?.response?.data?.error) {
           return Swal.fire({
@@ -275,11 +271,7 @@ export const AppFooter = () => {
     });
     if (result.isConfirmed) {
       try {
-        // const response: any = await apiService("/api/auth/logout/", "POST", {
-        //   refresh: getRefreshToken(),
-        // });
-        // console.log(response);
-        dispatch(logout());
+        await dispatch(logoutSession());
       } catch (error: any) {
         if (error?.response?.data?.error) {
           return Swal.fire({

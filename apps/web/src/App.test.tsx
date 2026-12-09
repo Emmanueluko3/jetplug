@@ -6,6 +6,8 @@ import { MemoryRouter } from "react-router-dom";
 import Navbar from "./layouts/navbar";
 import i18n from "./i18n/i18n";
 import { store } from "./store/store";
+import { loginSuccess, logout } from "./store/features/auth/authSlice";
+import { clearAccessToken, getAccessToken } from "./api/tokenStore";
 
 jest.mock("axios", () => ({
   __esModule: true,
@@ -32,12 +34,14 @@ const renderNavbar = () =>
 
 beforeEach(() => {
   localStorage.clear();
+  clearAccessToken();
   i18n.changeLanguage("en");
   window.scrollTo = jest.fn();
 });
 
 afterEach(() => {
   localStorage.clear();
+  clearAccessToken();
 });
 
 test("closes the mobile menu after selecting a navigation link", () => {
@@ -52,12 +56,29 @@ test("closes the mobile menu after selecting a navigation link", () => {
   expect(menuButton).toHaveAttribute("aria-expanded", "false");
 });
 
-test("shows dashboard actions for authenticated mobile users", () => {
-  localStorage.setItem("accessToken", "starter-task-token");
+test("shows dashboard actions for authenticated mobile users without storing tokens in localStorage", () => {
+  store.dispatch(
+    loginSuccess({
+      access: "in-memory-access-token",
+      user: {
+        id: "usr_1",
+        email: "customer@jetplug.ca",
+        is_superuser: false,
+      },
+    }),
+  );
+
+  expect(getAccessToken()).toBe("in-memory-access-token");
+  expect(localStorage.getItem("accessToken")).toBeNull();
+  expect(localStorage.getItem("refreshToken")).toBeNull();
+
   renderNavbar();
 
   fireEvent.click(screen.getByRole("button", { name: /open menu/i }));
 
   expect(screen.getAllByText(/go to dashboard/i).length).toBeGreaterThan(0);
   expect(screen.getAllByText(/settings/i).length).toBeGreaterThan(0);
+
+  store.dispatch(logout());
+  expect(getAccessToken()).toBeNull();
 });

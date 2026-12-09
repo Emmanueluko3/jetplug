@@ -10,6 +10,7 @@ import { useMutation } from "@apollo/client/react";
 import { REGISTER_MUTATION } from "../../../api/queries";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { loginSuccess } from "../../../store/features/auth/authSlice";
+import { getGraphQLErrorMessage } from "../../../api/graphqlErrors";
 import toast from "react-hot-toast";
 import { fileToBase64 } from "../../../utils/base64";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -137,20 +138,17 @@ const Signup: React.FC = () => {
 
         dispatch(loginSuccess(data.register));
         toast.success("Account created successfully");
-      } catch (error: any) {
-        if (error.graphQLErrors?.length > 0) {
-          return toast.error(error.graphQLErrors[0].message);
-        }
-        toast.error("Unknown error occurred");
+      } catch (error: unknown) {
+        toast.error(getGraphQLErrorMessage(error));
         console.log("error message", error);
       }
     }
   };
 
   const user: any = useAppSelector((state) => state.auth.user);
-  const isAuthenticated: any = localStorage.getItem("accessToken");
+  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
 
-  if (user && isAuthenticated && isAuthenticated.trim() !== "undefined") {
+  if (user && isLoggedIn) {
     return user?.is_superuser ? (
       <Navigate to="/admin" replace />
     ) : (

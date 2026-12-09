@@ -16,7 +16,7 @@ import { UsersService } from "../users/users.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { LoginDto } from "./dto/login.dto";
 import { RegisterDto } from "./dto/register.dto";
-import { randomInt, randomUUID } from "crypto";
+import { createHash, randomInt, randomUUID, timingSafeEqual } from "crypto";
 import { saveBase64Image } from "../common/utils/base64-upload.util";
 import { SmsService } from "./sms.service";
 
@@ -46,136 +46,56 @@ export class AuthService {
   // ─── GraphQL Mutations ────────────────────────────────────────────────────
 
   async register(dto: RegisterDto, clientContext?: ClientLoginContext) {
-    const normalizedEmail = dto.email.trim().toLowerCase();
+    const normalizedEmail = this.users.normalizeEmail(dto.email);
     const existing = await this.users.findByEmail(normalizedEmail);
     if (existing) {
       throw new ConflictException("Email already exists");
     }
     const passwordHash = await bcrypt.hash(dto.password, 12);
 
-    let profileImage = null;
+    let profileImage: string | null = null;
     if (dto.profileImageBase64) {
       profileImage = saveBase64Image(dto.profileImageBase64, "uploads/profiles");
     }
 
     const { profileImageBase64, password, ...restDto } = dto;
-    const user = await this.users.create({
-      ...restDto,
-      email: normalizedEmail,
-      passwordHash,
-      role: "USER",
-    });
-
-    if (profileImage) {
-      await this.prisma.user.update({
-        where: { id: user.id },
-        data: { profileImage },
-      });
-    }
-
     const clientKey = clientContext?.clientKey ?? "web";
-    const client = await this.prisma.client.create({
-      data: {
-        userId: user.id,
+
+    return this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          ...restDto,
+          email: normalizedEmail,
+          passwordHash,
+          role: "USER",
+          ...(profileImage ? { profileImage } : {}),
+        },
+      });
+
+      return this.upsertClientAndSession(tx, user, {
         clientKey,
         clientEmail: normalizedEmail,
-        name: `${clientKey} client`,
-        lastLoginAt: new Date(),
-      },
+        clientContext,
+      });
     });
-
-    const tokens = this.issueTokens(user, { clientId: client.id });
-    const refreshTokenHash = await bcrypt.hash(tokens.refresh, 10);
-
-    const session = await this.prisma.authSession.create({
-      data: {
-        userId: user.id,
-        clientId: client.id,
-        sessionToken: randomUUID(),
-        refreshTokenHash,
-        userAgent: clientContext?.userAgent,
-        ipAddress: clientContext?.ipAddress,
-        expiresAt: new Date(Date.now() + SESSION_TTL_MS),
-      },
-    });
-
-    return {
-      ...tokens,
-      clientId: client.id,
-      sessionId: session.id,
-    };
   }
 
   async login(dto: LoginDto, clientContext?: ClientLoginContext) {
-    const user = await this.users.findByEmail(dto.email);
-    if (!user?.passwordHash || !(await bcrypt.compare(dto.password, user.passwordHash))) {
+    const normalizedEmail = this.users.normalizeEmail(dto.email);
+    const user = await this.users.findByEmail(normalizedEmail);
+    if (!user?.isActive || !user.passwordHash || !(await bcrypt.compare(dto.password, user.passwordHash))) {
       throw new UnauthorizedException("Invalid email or password");
     }
 
     const clientKey = clientContext?.clientKey ?? dto.clientKey ?? "web";
-    let client = await this.users.findClientRecord(user.id, dto.email, clientKey);
 
-    if (!client) {
-      client = await this.prisma.client.create({
-        data: {
-          userId: user.id,
-          clientKey,
-          clientEmail: dto.email,
-          name: `${clientKey} client`,
-        },
-      });
-    }
-
-    const existingSession = await this.prisma.authSession.findFirst({
-      where: {
-        userId: user.id,
-        clientId: client.id,
-        revokedAt: null,
-      },
-    });
-
-    const tokens = this.issueTokens(user, { clientId: client.id });
-    const refreshTokenHash = await bcrypt.hash(tokens.refresh, 10);
-    const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
-
-    let sessionId: string;
-    if (existingSession) {
-      const updated = await this.prisma.authSession.update({
-        where: { id: existingSession.id },
-        data: {
-          sessionToken: randomUUID(),
-          refreshTokenHash,
-          userAgent: clientContext?.userAgent,
-          ipAddress: clientContext?.ipAddress,
-          expiresAt,
-        },
-      });
-      sessionId = updated.id;
-    } else {
-      const created = await this.prisma.authSession.create({
-        data: {
-          userId: user.id,
-          clientId: client.id,
-          sessionToken: randomUUID(),
-          refreshTokenHash,
-          userAgent: clientContext?.userAgent,
-          ipAddress: clientContext?.ipAddress,
-          expiresAt,
-        },
-      });
-      sessionId = created.id;
-    }
-
-    await this.prisma.client.update({
-      where: { id: client.id },
-      data: { lastLoginAt: new Date() },
-    });
-
-    return {
-      ...tokens,
-      clientId: client.id,
-      sessionId,
-    };
+    return this.prisma.$transaction((tx) =>
+      this.upsertClientAndSession(tx, user, {
+        clientKey,
+        clientEmail: normalizedEmail,
+        clientContext,
+      }),
+    );
   }
 
   async sendOtp(phone: string) {
@@ -246,51 +166,118 @@ export class AuthService {
   }
 
   async refreshToken(token: string) {
+    if (!token) {
+      throw new UnauthorizedException("Invalid refresh token");
+    }
+
     try {
       const payload = await this.jwt.verifyAsync<{ sub: string; clientId?: string }>(token, {
         secret: this.config.getOrThrow<string>("auth.jwtRefreshSecret"),
       });
-      const user = await this.users.findById(payload.sub);
 
-      if (!user?.isActive) {
-        throw new UnauthorizedException("Invalid refresh token");
-      }
-
-      const activeSession = payload.clientId
-        ? await this.prisma.authSession.findFirst({
-            where: {
-              userId: user.id,
-              clientId: payload.clientId,
-              revokedAt: null,
-            },
-          })
-        : null;
-
-      const tokens = this.issueTokens(user, { clientId: payload.clientId });
-
-      if (activeSession) {
-        const matches = await bcrypt.compare(token, activeSession.refreshTokenHash);
-        if (!matches) {
+      return await this.prisma.$transaction(async (tx) => {
+        const user = await tx.user.findUnique({ where: { id: payload.sub } });
+        if (!user?.isActive) {
           throw new UnauthorizedException("Invalid refresh token");
         }
-        const nextHash = await bcrypt.hash(tokens.refresh, 10);
-        await this.prisma.authSession.update({
-          where: { id: activeSession.id },
-          data: {
-            refreshTokenHash: nextHash,
-            expiresAt: new Date(Date.now() + SESSION_TTL_MS),
+
+        if (!payload.clientId) {
+          return this.issueTokens(user);
+        }
+
+        const now = new Date();
+        const activeSession = await tx.authSession.findFirst({
+          where: {
+            userId: user.id,
+            clientId: payload.clientId,
+            revokedAt: null,
+            expiresAt: { gt: now },
           },
         });
-      }
 
-      return {
-        ...tokens,
-        clientId: payload.clientId,
-        sessionId: activeSession?.id,
-      };
+        const incomingHash = this.hashToken(token);
+        if (!activeSession || !this.verifyTokenHash(incomingHash, activeSession.refreshTokenHash)) {
+          throw new UnauthorizedException("Invalid refresh token");
+        }
+
+        const tokens = this.issueTokens(user, {
+          clientId: payload.clientId,
+          sessionId: activeSession.id,
+        });
+        const nextHash = this.hashToken(tokens.refresh);
+        const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+
+        const rotated = await tx.authSession.updateMany({
+          where: {
+            id: activeSession.id,
+            refreshTokenHash: incomingHash,
+            revokedAt: null,
+          },
+          data: {
+            sessionToken: randomUUID(),
+            refreshTokenHash: nextHash,
+            expiresAt,
+          },
+        });
+
+        if (rotated.count !== 1) {
+          throw new UnauthorizedException("Invalid refresh token");
+        }
+
+        await tx.client.update({
+          where: { id: payload.clientId },
+          data: { lastLoginAt: now },
+        });
+
+        return {
+          ...tokens,
+          clientId: payload.clientId,
+          sessionId: activeSession.id,
+        };
+      });
     } catch {
       throw new UnauthorizedException("Invalid refresh token");
     }
+  }
+
+  async logout(params: { userId?: string; clientId?: string; refreshToken?: string }) {
+    const now = new Date();
+
+    if (params.userId && params.clientId) {
+      await this.prisma.authSession.updateMany({
+        where: {
+          userId: params.userId,
+          clientId: params.clientId,
+          revokedAt: null,
+        },
+        data: { revokedAt: now },
+      });
+      return true;
+    }
+
+    if (params.refreshToken) {
+      const tokenHash = this.hashToken(params.refreshToken);
+      await this.prisma.authSession.updateMany({
+        where: {
+          refreshTokenHash: tokenHash,
+          revokedAt: null,
+        },
+        data: { revokedAt: now },
+      });
+      return true;
+    }
+
+    if (params.userId) {
+      await this.prisma.authSession.updateMany({
+        where: {
+          userId: params.userId,
+          revokedAt: null,
+        },
+        data: { revokedAt: now },
+      });
+    }
+
+    return true;
   }
 
   // ─── Password Reset (GraphQL) ─────────────────────────────────────────────────
@@ -370,25 +357,107 @@ export class AuthService {
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
 
+  private async upsertClientAndSession(
+    tx: Parameters<Parameters<PrismaService["$transaction"]>[0]>[0],
+    user: { id: string; email?: string | null; phone?: string | null; role: string; [key: string]: unknown },
+    options: {
+      clientKey: string;
+      clientEmail: string;
+      clientContext?: ClientLoginContext;
+    },
+  ) {
+    const now = new Date();
+    const client = await tx.client.upsert({
+      where: {
+        userId_clientKey: {
+          userId: user.id,
+          clientKey: options.clientKey,
+        },
+      },
+      update: {
+        clientEmail: options.clientEmail,
+        isActive: true,
+        lastLoginAt: now,
+      },
+      create: {
+        userId: user.id,
+        clientKey: options.clientKey,
+        clientEmail: options.clientEmail,
+        name: `${options.clientKey} client`,
+        isActive: true,
+        lastLoginAt: now,
+      },
+    });
+
+    const tokens = this.issueTokens(user, { clientId: client.id });
+    const refreshTokenHash = this.hashToken(tokens.refresh);
+    const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+
+    const session = await tx.authSession.upsert({
+      where: {
+        userId_clientId: {
+          userId: user.id,
+          clientId: client.id,
+        },
+      },
+      update: {
+        sessionToken: randomUUID(),
+        refreshTokenHash,
+        userAgent: options.clientContext?.userAgent,
+        ipAddress: options.clientContext?.ipAddress,
+        expiresAt,
+        revokedAt: null,
+      },
+      create: {
+        userId: user.id,
+        clientId: client.id,
+        sessionToken: randomUUID(),
+        refreshTokenHash,
+        userAgent: options.clientContext?.userAgent,
+        ipAddress: options.clientContext?.ipAddress,
+        expiresAt,
+      },
+    });
+
+    return {
+      ...tokens,
+      clientId: client.id,
+      sessionId: session.id,
+    };
+  }
+
+  private hashToken(token: string): string {
+    return createHash("sha256").update(token).digest("hex");
+  }
+
+  private verifyTokenHash(incomingHash: string, storedHash: string): boolean {
+    const incomingBuf = Buffer.from(incomingHash, "utf8");
+    const storedBuf = Buffer.from(storedHash, "utf8");
+    return incomingBuf.length === storedBuf.length && timingSafeEqual(incomingBuf, storedBuf);
+  }
+
   private issueTokens(
     user: { id: string; email?: string | null; phone?: string | null; role: string; [key: string]: unknown },
     sessionMeta?: { clientId?: string; sessionId?: string },
   ) {
-    const payload = {
+    const basePayload = {
       sub: user.id,
       email: user.email,
       phone: user.phone,
       role: user.role,
       clientId: sessionMeta?.clientId,
     };
-    const access = this.jwt.sign(payload, {
+    const access = this.jwt.sign(basePayload, {
       secret: this.config.getOrThrow<string>("auth.jwtSecret"),
       expiresIn: this.config.getOrThrow<string>("auth.accessTokenTtl") as SignOptions["expiresIn"],
     });
-    const refresh = this.jwt.sign(payload, {
-      secret: this.config.getOrThrow<string>("auth.jwtRefreshSecret"),
-      expiresIn: this.config.getOrThrow<string>("auth.refreshTokenTtl") as SignOptions["expiresIn"],
-    });
+    const refresh = this.jwt.sign(
+      { ...basePayload, jti: randomUUID() },
+      {
+        secret: this.config.getOrThrow<string>("auth.jwtRefreshSecret"),
+        expiresIn: this.config.getOrThrow<string>("auth.refreshTokenTtl") as SignOptions["expiresIn"],
+      },
+    );
 
     const userWithSuperuser = {
       ...user,

@@ -3,17 +3,24 @@ import authReducer from "./features/auth/authSlice";
 import storage from "redux-persist/lib/storage";
 import { persistReducer, FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER } from "redux-persist";
 
-const persistConfiig = {
+const authPersistConfig = {
+  key: "auth",
+  storage,
+  whitelist: ["user", "isLoggedIn"],
+};
+
+const rootPersistConfig = {
   key: "root",
   version: 1,
   storage,
+  blacklist: ["auth"],
 };
 
 const reducer = combineReducers({
-  auth: authReducer,
+  auth: persistReducer(authPersistConfig, authReducer),
 });
 
-const persistedReducer = persistReducer(persistConfiig, reducer);
+const persistedReducer = persistReducer(rootPersistConfig, reducer);
 export const store = configureStore({
   reducer: persistedReducer,
   middleware: (getDefaultMiddleware) =>

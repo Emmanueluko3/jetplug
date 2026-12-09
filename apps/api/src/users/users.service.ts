@@ -7,17 +7,29 @@ import { saveBase64Image } from "../common/utils/base64-upload.util";
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  findByEmail(email: string) {
-    return this.prisma.user.findUnique({ where: { email } });
+  normalizeEmail(email: string): string {
+    return email.trim().toLowerCase();
   }
 
-  findClientRecord(userId: string, clientEmail: string, clientKey: string) {
-    return this.prisma.client.findFirst({
+  findByEmail(email: string) {
+    const normalizedEmail = this.normalizeEmail(email);
+    return this.prisma.user.findFirst({
       where: {
-        userId,
-        clientKey,
-        clientEmail,
-        isActive: true,
+        email: {
+          equals: normalizedEmail,
+          mode: "insensitive",
+        },
+      },
+    });
+  }
+
+  findClientRecord(userId: string, _clientEmail: string, clientKey: string) {
+    return this.prisma.client.findUnique({
+      where: {
+        userId_clientKey: {
+          userId,
+          clientKey,
+        },
       },
     });
   }

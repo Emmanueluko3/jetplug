@@ -8,11 +8,13 @@ import JetPlugLogo from "../components/common/logo";
 import ScrollToTop from "../utils/scrollToTop";
 import { useTranslation } from "react-i18next";
 import { useAppSelector } from "../store/hooks";
+import { hasAccessToken } from "../api/tokenStore";
 
 const Navbar: React.FC = () => {
   const location = useLocation();
   const user: any = useAppSelector((state) => state?.auth?.user);
-  const isAuthenticated: any = localStorage.getItem("accessToken");
+  const isLoggedIn = useAppSelector((state) => state?.auth?.isLoggedIn);
+  const isAuthenticated = Boolean(user && isLoggedIn) || hasAccessToken();
 
   const role = () => {
     if (user?.is_superuser) {

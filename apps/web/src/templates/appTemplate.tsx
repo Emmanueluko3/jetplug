@@ -1,16 +1,25 @@
 import React, { useEffect, useRef } from "react";
-import { useAppSelector } from "../store/hooks";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { Navigate, useLocation } from "react-router-dom";
 import Sidebar, { AppFooter } from "../layouts/sidebar";
 import { Outlet } from "react-router-dom";
 import AppHeader from "../layouts/appheader";
 import { AnimatePresence, motion } from "framer-motion";
+import { hydrateSession } from "../store/features/auth/authSlice";
 
 const AppTemplate: React.FC = () => {
+  const dispatch = useAppDispatch();
   const user: any = useAppSelector((state) => state.auth.user);
-  const isAuthenticated: any = localStorage.getItem("accessToken");
+  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
+  const sessionChecked = useAppSelector((state) => state.auth.sessionChecked);
   const location = useLocation();
   const divRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!sessionChecked) {
+      dispatch(hydrateSession());
+    }
+  }, [dispatch, sessionChecked]);
 
   useEffect(() => {
     if (divRef.current) {
@@ -18,13 +27,15 @@ const AppTemplate: React.FC = () => {
     }
   }, [location.pathname]);
 
-  if (
-    !user ||
-    !isAuthenticated ||
-    (typeof isAuthenticated === "string" &&
-      isAuthenticated.trim() === "undefined")
-  ) {
-    localStorage.removeItem("accessToken");
+  if (!sessionChecked) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] text-slate-600">
+        Verifying session...
+      </div>
+    );
+  }
+
+  if (!user || !isLoggedIn) {
     return <Navigate to="/login" replace />;
   }
 

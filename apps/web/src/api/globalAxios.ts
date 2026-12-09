@@ -1,12 +1,10 @@
 import axios from "axios";
+import { getAccessToken } from "./tokenStore";
 import { isTokenExpired, refreshToken } from "../utils/api-utils";
-
-const getAccessToken = () => {
-  return localStorage.getItem("accessToken");
-};
 
 export const globalAxios = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
+  withCredentials: true,
   headers: {
     "X-API-Key": process.env.NEXT_PUBLIC_API_KEY,
     "Content-Type": "application/json",
@@ -20,23 +18,21 @@ globalAxios.interceptors.request.use(async (config) => {
   ) {
     return config;
   }
+
   let accessToken = getAccessToken();
 
+  if (accessToken && isTokenExpired(accessToken)) {
+    accessToken = await refreshToken();
+  }
+
   if (accessToken) {
-    if (isTokenExpired(accessToken)) {
-      await refreshToken();
-    }
-    accessToken = getAccessToken();
     config.headers.Authorization = `Bearer ${accessToken}`;
   }
+
   return config;
 });
 
 globalAxios.interceptors.response.use(
-  (response) => {
-    return response;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (response) => response,
+  (error) => Promise.reject(error),
 );

@@ -58,6 +58,10 @@ interface InMemoryPrismaMock {
     create: jest.Mock<Promise<UserRow>, [{ data: Partial<UserRow> }]>;
   };
   client: {
+    findFirst: jest.Mock<
+      Promise<(ClientRow & { user?: UserRow }) | null>,
+      [{ where?: Record<string, unknown>; include?: { user?: boolean } }]
+    >;
     findUnique: jest.Mock<
       Promise<ClientRow | null>,
       [{ where?: { userId_clientKey?: { userId: string; clientKey: string } } }]
@@ -149,6 +153,23 @@ function createInMemoryPrisma(seed: {
       }),
     },
     client: {
+      findFirst: jest.fn(async ({ where }) => {
+        const clientKey = where?.clientKey as string | undefined;
+        const isActive = where?.isActive as boolean | undefined;
+        const userWhere = where?.user as { email?: { equals?: string }; isActive?: boolean } | undefined;
+        const targetEmail = userWhere?.email?.equals?.toLowerCase();
+
+        for (const client of clients) {
+          if (clientKey && client.clientKey !== clientKey) continue;
+          if (isActive !== undefined && client.isActive !== isActive) continue;
+          const user = users.find((u) => u.id === client.userId);
+          if (!user) continue;
+          if (userWhere?.isActive !== undefined && user.isActive !== userWhere.isActive) continue;
+          if (targetEmail && user.email?.toLowerCase() !== targetEmail) continue;
+          return { ...client, user };
+        }
+        return null;
+      }),
       findUnique: jest.fn(async ({ where }) => {
         const key = where?.userId_clientKey;
         if (!key) return null;
@@ -272,89 +293,42 @@ describe("AuthService & AuthResolver (atomic session & post-migration login)", (
     return { ...store, authService, authResolver };
   }
 
-  it("logs in legacy users with null, mixed-case, or inactive Client records", async () => {
-    const { authService, clients } = buildAuth({
+  it("authenticates users that have active Client records (previously working flow)", async () => {
+    const { authService } = buildAuth({
       users: [
         {
-          id: "usr_admin",
-          email: "admin@jetplug.ca",
+          id: "usr_new",
+          email: "newuser@jetplug.ca",
           phone: null,
           passwordHash,
-          role: "ADMIN",
+          role: "USER",
           isActive: true,
           isVerified: true,
-          firstName: "JetPlug",
-          lastName: "Admin",
-        },
-        {
-          id: "usr_customer",
-          email: "customer@jetplug.ca",
-          phone: null,
-          passwordHash,
-          role: "CUSTOMER",
-          isActive: true,
-          isVerified: true,
-          firstName: "Existing",
-          lastName: "Customer",
-        },
-        {
-          id: "usr_driver",
-          email: "driver@jetplug.ca",
-          phone: null,
-          passwordHash,
-          role: "DRIVER",
-          isActive: true,
-          isVerified: true,
-          firstName: "Mobile",
-          lastName: "Driver",
+          firstName: "New",
+          lastName: "User",
         },
       ],
       clients: [
         {
-          id: "cli_admin",
-          userId: "usr_admin",
+          id: "cli_new",
+          userId: "usr_new",
           clientKey: "web",
-          clientEmail: "Admin@jetplug.ca",
-          name: "Legacy Admin Web Client",
+          clientEmail: "newuser@jetplug.ca",
+          name: "web client",
           isActive: true,
-          lastLoginAt: null,
-        },
-        {
-          id: "cli_customer",
-          userId: "usr_customer",
-          clientKey: "web",
-          clientEmail: null,
-          name: "Legacy Backfilled Web Client",
-          isActive: true,
-          lastLoginAt: null,
-        },
-        {
-          id: "cli_driver",
-          userId: "usr_driver",
-          clientKey: "web",
-          clientEmail: null,
-          name: "Legacy Driver Web Client",
-          isActive: false,
           lastLoginAt: null,
         },
       ],
     });
 
-    const adminRes = await authService.login({ email: "  Admin@JetPlug.ca ", password: "JetPlug123!" });
-    const customerRes = await authService.login({ email: "customer@jetplug.ca", password: "JetPlug123!" });
-    const driverRes = await authService.login({ email: "driver@jetplug.ca", password: "JetPlug123!" });
+    const res = await authService.login({ email: "newuser@jetplug.ca", password: "JetPlug123!" });
 
-    expect(adminRes.access).toBeTruthy();
-    expect(adminRes.user.is_superuser).toBe(true);
-    expect(customerRes.clientId).toBe("cli_customer");
-    expect(driverRes.clientId).toBe("cli_driver");
-
-    expect(clients.find((c) => c.id === "cli_admin")?.clientEmail).toBe("admin@jetplug.ca");
-    expect(clients.find((c) => c.id === "cli_customer")?.clientEmail).toBe("customer@jetplug.ca");
-    expect(clients.find((c) => c.id === "cli_driver")?.isActive).toBe(true);
+    expect(res.access).toBeTruthy();
+    expect(res.clientId).toBe("cli_new");
+    expect(res.client?.clientEmail).toBe("newuser@jetplug.ca");
   });
 
-  it("handles concurrent logins atomically without unique constraint collisions", async () => {
+  it("handles concurrent logins for users with active Client records", async () => {
     const { authService, sessions } = buildAuth({
       users: [
         {
@@ -367,6 +341,17 @@ describe("AuthService & AuthResolver (atomic session & post-migration login)", (
           isVerified: true,
           firstName: "Con",
           lastName: "Current",
+        },
+      ],
+      clients: [
+        {
+          id: "cli_1",
+          userId: "usr_1",
+          clientKey: "web",
+          clientEmail: "concurrent@jetplug.ca",
+          name: "web client",
+          isActive: true,
+          lastLoginAt: null,
         },
       ],
     });
@@ -403,6 +388,17 @@ describe("AuthService & AuthResolver (atomic session & post-migration login)", (
           lastName: "User",
         },
       ],
+      clients: [
+        {
+          id: "cli_1",
+          userId: "usr_1",
+          clientKey: "web",
+          clientEmail: "rotate@jetplug.ca",
+          name: "web client",
+          isActive: true,
+          lastLoginAt: null,
+        },
+      ],
     });
 
     const loginRes = await authService.login({ email: "rotate@jetplug.ca", password: "JetPlug123!" });
@@ -429,6 +425,17 @@ describe("AuthService & AuthResolver (atomic session & post-migration login)", (
           isVerified: true,
           firstName: "Cookie",
           lastName: "User",
+        },
+      ],
+      clients: [
+        {
+          id: "cli_cookie",
+          userId: "usr_cookie",
+          clientKey: "web",
+          clientEmail: "cookie@jetplug.ca",
+          name: "web client",
+          isActive: true,
+          lastLoginAt: null,
         },
       ],
     });

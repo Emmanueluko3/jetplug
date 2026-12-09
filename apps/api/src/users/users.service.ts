@@ -34,6 +34,26 @@ export class UsersService {
     });
   }
 
+  findAuthUserWithClient(email: string, clientKey: string) {
+    const normalizedEmail = this.normalizeEmail(email);
+    return this.prisma.client.findFirst({
+      where: {
+        clientKey,
+        isActive: true,
+        user: {
+          email: {
+            equals: normalizedEmail,
+            mode: "insensitive",
+          },
+          isActive: true,
+        },
+      },
+      include: {
+        user: true,
+      },
+    });
+  }
+
   findByPhone(phone: string) {
     return this.prisma.user.findUnique({ where: { phone } });
   }

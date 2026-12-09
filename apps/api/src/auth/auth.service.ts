@@ -81,21 +81,55 @@ export class AuthService {
   }
 
   async login(dto: LoginDto, clientContext?: ClientLoginContext) {
-    const normalizedEmail = this.users.normalizeEmail(dto.email);
-    const user = await this.users.findByEmail(normalizedEmail);
-    if (!user?.isActive || !user.passwordHash || !(await bcrypt.compare(dto.password, user.passwordHash))) {
+    const clientKey = clientContext?.clientKey ?? dto.clientKey ?? "web";
+    const clientWithUser = await this.users.findAuthUserWithClient(dto.email, clientKey);
+    const user = clientWithUser?.user;
+
+    if (
+      !clientWithUser ||
+      !user?.isActive ||
+      !user.passwordHash ||
+      !(await bcrypt.compare(dto.password, user.passwordHash))
+    ) {
       throw new UnauthorizedException("Invalid email or password");
     }
 
-    const clientKey = clientContext?.clientKey ?? dto.clientKey ?? "web";
+    const tokens = this.issueTokens(user, { clientId: clientWithUser.id });
+    const refreshTokenHash = this.hashToken(tokens.refresh);
+    const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
 
-    return this.prisma.$transaction((tx) =>
-      this.upsertClientAndSession(tx, user, {
-        clientKey,
-        clientEmail: normalizedEmail,
-        clientContext,
-      }),
-    );
+    const session = await this.prisma.authSession.upsert({
+      where: {
+        userId_clientId: {
+          userId: user.id,
+          clientId: clientWithUser.id,
+        },
+      },
+      update: {
+        sessionToken: randomUUID(),
+        refreshTokenHash,
+        userAgent: clientContext?.userAgent,
+        ipAddress: clientContext?.ipAddress,
+        expiresAt,
+        revokedAt: null,
+      },
+      create: {
+        userId: user.id,
+        clientId: clientWithUser.id,
+        sessionToken: randomUUID(),
+        refreshTokenHash,
+        userAgent: clientContext?.userAgent,
+        ipAddress: clientContext?.ipAddress,
+        expiresAt,
+      },
+    });
+
+    return {
+      ...tokens,
+      clientId: clientWithUser.id,
+      sessionId: session.id,
+      client: clientWithUser,
+    };
   }
 
   async sendOtp(phone: string) {
@@ -423,6 +457,7 @@ export class AuthService {
       ...tokens,
       clientId: client.id,
       sessionId: session.id,
+      client,
     };
   }
 

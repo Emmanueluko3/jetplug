@@ -1,4 +1,5 @@
 import { Field, ObjectType } from "@nestjs/graphql";
+import { ClientEntity } from "../users/client.entity";
 import { User } from "../users/user.entity";
 
 @ObjectType()
@@ -23,4 +24,7 @@ export class AuthResponse {
 
   @Field({ nullable: true })
   sessionId?: string;
+
+  @Field(() => ClientEntity, { nullable: true })
+  client?: ClientEntity;
 }

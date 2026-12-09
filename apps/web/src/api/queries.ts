@@ -6,6 +6,14 @@ export const REGISTER_MUTATION = gql`
       access
       clientId
       sessionId
+      client {
+        id
+        clientKey
+        clientEmail
+        name
+        isActive
+        lastLoginAt
+      }
       user {
         id
         email
@@ -70,6 +78,14 @@ export const LOGIN_MUTATION = gql`
       access
       clientId
       sessionId
+      client {
+        id
+        clientKey
+        clientEmail
+        name
+        isActive
+        lastLoginAt
+      }
       user {
         id
         email

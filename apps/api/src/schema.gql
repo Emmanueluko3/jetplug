@@ -5,6 +5,7 @@
 type AuthResponse {
   access: String!
   accessToken: String!
+  client: Client
   clientId: String
   refresh: String!
   refreshToken: String!
@@ -53,6 +54,18 @@ enum BookingStatus {
   EN_ROUTE
   IN_PROGRESS
   PENDING
+}
+
+type Client {
+  clientEmail: String!
+  clientKey: String!
+  createdAt: DateTime!
+  id: String!
+  isActive: Boolean!
+  lastLoginAt: DateTime
+  name: String!
+  updatedAt: DateTime!
+  userId: String!
 }
 
 input CreateBookingDto {

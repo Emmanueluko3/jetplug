@@ -1,18 +1,29 @@
-import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 @Injectable()
 export class PrismaService
-  extends PrismaClient
+  extends PrismaClient<Prisma.PrismaClientOptions, "query" | "warn" | "error">
   implements OnModuleInit, OnModuleDestroy
 {
+  private readonly logger = new Logger(PrismaService.name);
+
   constructor(config: ConfigService) {
     super({
       adapter: new PrismaPg({
         connectionString: config.getOrThrow<string>("DATABASE_URL"),
       }),
+      log: [
+        { emit: "event", level: "query" },
+        { emit: "stdout", level: "warn" },
+        { emit: "stdout", level: "error" },
+      ],
+    });
+
+    this.$on("query", (event) => {
+      this.logger.log(`[SQL ${event.duration}ms] ${event.query} | params=${event.params}`);
     });
   }
 

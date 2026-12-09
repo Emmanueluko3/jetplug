@@ -34,12 +34,16 @@ async function main() {
         clientKey: "web"
       }
     },
-    update: {},
+    update: {
+      clientEmail: null,
+      name: null,
+      isActive: true
+    },
     create: {
       userId: admin.id,
       clientKey: "web",
-      clientEmail: "Admin@jetplug.ca",
-      name: "Legacy Admin Web Client",
+      clientEmail: null,
+      name: null,
       isActive: true
     }
   });
@@ -74,12 +78,16 @@ async function main() {
         clientKey: "web"
       }
     },
-    update: {},
+    update: {
+      clientEmail: null,
+      name: null,
+      isActive: false
+    },
     create: {
       userId: driver.id,
       clientKey: "web",
       clientEmail: null,
-      name: "Legacy Driver Web Client",
+      name: null,
       isActive: false
     }
   });
@@ -97,20 +105,10 @@ async function main() {
     }
   });
 
-  await prisma.client.upsert({
+  await prisma.client.deleteMany({
     where: {
-      userId_clientKey: {
-        userId: customer.id,
-        clientKey: "web"
-      }
-    },
-    update: {},
-    create: {
       userId: customer.id,
-      clientKey: "web",
-      clientEmail: null,
-      name: "Legacy Backfilled Web Client",
-      isActive: true
+      clientKey: "web"
     }
   });
 
